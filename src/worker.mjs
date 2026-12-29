@@ -78,7 +78,7 @@ export default function activate(orca) {
   const lesson = teaching({ talk: t, board: b, store: files, log: s => orca.log(s) })
   orca.panels.handle('teach.get', () => lesson.get())
   orca.panels.handle('teach.send', input => lesson.send(input ?? {}))
-  orca.panels.handle('item.open', async ({ n }) => { const { openItem } = await import('./open.mjs'); return openItem(b.card(item(n))) })
+  orca.panels.handle('item.open', async ({ n }) => { const { openItem } = await import('./open.mjs'); return openItem(b.shown(item(n))) })
   orca.panels.handle('card.past', ({ n, from = 0 }) => { if (!Number.isInteger(from) || from < 0) throw new Error('That is not a place to start from'); return b.past(n === null ? null : item(n), from) })
   orca.panels.handle('card.result', ({ n, id }) => b.result(n === null ? null : item(n), String(id)))
   orca.panels.handle('card.picture', ({ n, id, from = 0 }) => b.picture(item(n), String(id), from))

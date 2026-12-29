@@ -55,3 +55,14 @@ test('a second card of one agent says it is being done only while that agent wor
     assert.doesNotMatch(words((await shows(world(of(chat)), { open: 2 })).detail), /Being done/)
   }
 })
+
+test('what an old list shows can still be opened after a read failed', async () => {
+  const w = world({ items: [item(1)], workers: [{ id: 'a1', item: 1, chat: 'a' }], chats: [{ id: 'a' }] }), b = boardOf(w)
+  assert.equal(b.agent('a1'), undefined)
+  assert.equal((await b.refresh()).ok, true)
+  w.fail = a => a[0] === 'worktree' ? 'Orca is busy' : null
+  assert.equal((await b.refresh()).ok, false)
+  assert.equal(b.agent('a1')?.id, 'a1')
+  assert.equal(b.shown(1)?.n, 1)
+  assert.equal(b.card(1), undefined, 'nothing is answered or archived by an old list')
+})
