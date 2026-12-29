@@ -192,7 +192,7 @@ export const cards = (S, saved = {}, history = results(S), since = null) => {
       todo: f?.todo ?? null, waits: f?.waits ?? null, result: f?.result ?? null, outside: f?.outside ?? null, links,
       goals: f?.goals ?? [], gap: f?.gap ?? null, worst: f?.worst ?? null, next: f?.next ?? null, said: f?.said ?? null, guesses: f?.guesses ?? null, overturned: f?.overturned ?? null, doneMeans: i.doneMeans,
       asks, // What follows the first "；" is the bot's note to itself.
-      waitingFor: i.status === 'waiting' ? i.wait?.split(/[；;]/)[0].trim() || null : null,
+      waitingFor: i.status === 'waiting' ? i.wait?.split(/[；;]/).map(x => x.trim()).find(Boolean) ?? null : null,
       agents, unlisted: !closed && unlisted(i), handedTo: handedOf(i, f?.given, running, itemOf), botWorking: !closed && !agents.length && i.status === 'in_progress' && S.agents[i.chat]?.state === 'working',
       past: old.length, last: old[0] ? face(line(old[0], verdictsOf(i))) : null, at: i.closedAt ?? i.updatedAt, moved: moved(i, agents, old, closed), started: startedOf(i.log), closeNote: i.closeNote,
       news: news(i, agents, old, since)

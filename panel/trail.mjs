@@ -10,7 +10,7 @@ const when = (ms, now) => {
   return `<time datetime="${d.toISOString()}">${d.toDateString() === new Date(now).toDateString() ? at : `${d.toLocaleString('en-US', { month: 'short' })} ${d.getDate()}, ${at}`}</time>`
 }
 const STATUS = { planned: 'Not started', in_progress: 'In progress', waiting: 'Waiting', needs_you: 'Needs you', done: 'Done', canceled: 'Dropped' }, SHUT = ['done', 'canceled']
-const waits = text => text ? `Waiting for ${text.replace(/^\s*等\s*(?=.)/, '').split(/[；;]/)[0].trim()}` : 'Waiting'
+const waits = text => text ? `Waiting for ${(text.split(/[；;]/).map(x => x.trim()).find(Boolean) ?? text).replace(/^\s*等\s*(?=.)/, '')}` : 'Waiting'
 const status = x => SHUT.includes(x.to) ? `${STATUS[x.to]}${x.text ? `: ${x.text}` : ''}` : SHUT.includes(x.from) ? 'Reopened' : x.to === 'waiting' ? waits(x.text) : STATUS[x.to] ?? x.to
 /** What a row says. Null for a kind this panel does not know: it is left out. */
 const SAYS = { made: () => 'Created', status, moved: x => `Moved to ${x.text}`, asked: x => `Asked you: ${x.text}`, answer: x => `You answered: ${x.text}`, said: x => `You said: ${x.text}`, wrote: (x, t) => `${cut(t.bot, 40)}: ${x.text}`, agent: x => x.text || 'Agent without a name' }

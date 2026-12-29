@@ -66,3 +66,5 @@ test('what an old list shows can still be opened after a read failed', async () 
   assert.equal(b.shown(1)?.n, 1)
   assert.equal(b.card(1), undefined, 'nothing is answered or archived by an old list')
 })
+
+test('a wait note that begins with a mark is not an empty place', () => says({ items: [item(1, 'waiting', { wait: '；the seeds arrive' })] }, /the seeds arrive/))
