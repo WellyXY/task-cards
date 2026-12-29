@@ -35,7 +35,7 @@ const agentsOf = (i, past, live) => {
   const known = new Set(ended.map(r => r.id)), runs = new Map(live.filter(a => a.by === 'link').map(a => [a.id, a]))
   for (const l of i.links) if (l.kind === 'dispatch' && l.startedAt && !l.settledAt && l.state === 'working' && !runs.has(l.latest ?? l.ref)) runs.set(l.latest ?? l.ref, { id: l.latest ?? l.ref, title: l.title, since: l.startedAt })
   // One that is on two items runs on one of them only (`main`), here as in the lists.
-  return [...ended, ...[...runs.values()].filter(a => a.since && !known.has(a.id) && (a.main ?? i.n) === i.n).map(a => ({ at: a.since, k: 'agent', id: a.id, text: cut(flat(a.title), LONG), is: standing(a), ...a.taken && { taken: true } }))]
+  return [...ended, ...[...runs.values()].filter(a => a.since && !known.has(a.id) && (a.main ?? i.n) === i.n).map(a => ({ at: a.since, k: 'agent', id: a.id, text: cut(flat(a.title), LONG), is: standing(a), ...a.asksAnswer && { answer: true }, ...a.taken && { taken: true } }))]
 }
 
 /** { rows, more, since, end }: the oldest first. `more`: older ones left out. `since`: when its status last changed. `end`: for a closed item how it ended, in the bot's own words or null. */

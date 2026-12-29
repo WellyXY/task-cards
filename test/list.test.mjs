@@ -37,3 +37,12 @@ test('what the bot wrote is shown also when it gave no options', async () => {
   await both({ items: [item(1, 'needs_you', { ask: { text: 'Long words' }, card: ['等你：Pick a colour'] })] }, p => assert.match(cardOf(p, 1), /Pick a colour/))
   await both({ items: [item(1, 'needs_you')] }, p => assert.match(cardOf(p, 1), /did not write what to decide/))
 })
+
+test('an agent that waits for an answer is not said to wait for permission', async () => {
+  for (const [state, line, other] of [['waiting', 'Waiting for your answer', /permission/], ['blocked', 'Waiting for your permission', /your answer/]]) {
+    const spec = { items: [item(1)], workers: [{ id: 'a1', item: 1, chat: 'a', title: 'Plant' }], chats: [{ id: 'a', state, title: 'Plant' }] }
+    await both(spec, p => { assert.equal(columnOf(p, 1), 'you'); assert.match(cardOf(p, 1), new RegExp(line)); assert.doesNotMatch(cardOf(p, 1), other) })
+    assert.doesNotMatch(words((await shows(world(structuredClone(spec)), { open: 1, folds: { det: true } })).detail), other)
+    await both({ ...spec, items: [] }, p => assert.match(words(p.cards), new RegExp(line)))
+  }
+})

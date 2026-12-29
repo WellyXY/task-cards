@@ -1,5 +1,5 @@
 // Steps for a card whose bot wrote none: what Orca recorded (src/trail.mjs), the newest rows and how it stands now. No DOM.
-import { closed, columnOf, HOW } from './adapt.mjs'
+import { ANSWER, closed, columnOf, HOW } from './adapt.mjs'
 import { cut, hl, plain, sign as mark, TICK } from './view.mjs'
 
 const SHOWN = 5, z = n => String(n).padStart(2, '0'), vh = s => `<span class="vh">${s}</span>`
@@ -21,7 +21,7 @@ const wide = s => [...s].reduce((n, c) => n + (c > '\u2e80' ? 2 : 1), 0)
 
 const row = (t, m, s) => x => {
   const [own, state] = x.k === 'agent' ? AGENT[x.is] ?? (HOW[x.is] ? [mark(x.is, x.taken), ''] : AGENT.back) : [x.k === 'status' && x.to === 'done' ? null : '<i></i>', ''], sign = own ?? TICK
-  const text = plain(SAYS[x.k](x, t)), under = HOW[x.is] ?? (x.is === 'back' && x.why ? `Sent back: ${plain(x.why)}` : '')
+  const text = plain(SAYS[x.k](x, t)), under = (x.answer ? ANSWER : HOW[x.is]) ?? (x.is === 'back' && x.why ? `Sent back: ${plain(x.why)}` : '')
   const key = `tr-${x.at}-${x.k}`, on = !!s.folds?.[key], body = `<span class="tx">${state && vh(`${state}: `)}${hl(text, s.q)}</span>${under ? `<span class="un${BAD.includes(x.is) && !x.taken ? ' red' : ''}">${hl(under, s.q)}</span>` : ''}`
   const long = Math.max(wide(text), wide(under)) > 56 // about two lines at the narrowest; a shorter one is never cut
   return `<li class="${x.is ?? (sign === TICK ? 'done' : 'dot')}${on ? ' open' : ''}"><span class="m">${sign}</span>${long ? `<button class="w" data-fold="${key}" data-on="${on ? '' : 1}" aria-expanded="${on}">${body}</button>` : `<span class="w">${body}</span>`}${when(x.at, m.now)}</li>`

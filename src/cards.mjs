@@ -156,7 +156,7 @@ export const cards = (S, saved = {}, history = results(S), since = null) => {
     return {
       id: w.d, handle: w.handle, ws: w.ws ?? a?.ws ?? null, home: a?.home ?? null, session: w.s, ...whose(w), title: S.tasks[w.t] ?? l?.title ?? a?.title ?? 'No title', helper: !!w.parent, agent: w.agent ?? l?.agent ?? null,
       since, says: firstLine(a?.says), pulse: p, run: !w.s || pick(jobs.get(w.s), a) === w ? runOf(w, a, p, S, since) : null, from: senderOf(S, a),
-      asksPermission: BLOCKED.includes(a?.state) // it waits for a yes or an answer, which is not the same as having stopped
+      asksAnswer: a?.state === 'waiting', asksPermission: BLOCKED.includes(a?.state) // it waits for a yes or an answer, which is not the same as having stopped
     }
   })
   // Handed in, or never in Orca's list of jobs, and at work all the same: it still runs, so it has a line, on the card of its last job.
@@ -164,7 +164,7 @@ export const cards = (S, saved = {}, history = results(S), since = null) => {
     const l = S.workers.filter(w => w.s === id), w = l.length ? pick(l, a) : null
     running.push({
       id: w?.d ?? id, handle: w?.handle ?? null, ws: w?.ws ?? a.ws, home: a.home, session: id, ...w ? whose(w) : { items: [], by: 'guess' }, title: a.title ?? S.tasks[w?.t] ?? 'No title', helper: !!w?.parent, agent: w?.agent ?? null,
-      since: a.since ?? null, says: firstLine(a.says), pulse: { state: BLOCKED.includes(a.state) ? 'needs_you' : 'working', for: null, stuckAt: null }, run: BLOCKED.includes(a.state) ? 'permission' : a.state, from: senderOf(S, a), asksPermission: BLOCKED.includes(a.state)
+      since: a.since ?? null, says: firstLine(a.says), pulse: { state: BLOCKED.includes(a.state) ? 'needs_you' : 'working', for: null, stuckAt: null }, run: BLOCKED.includes(a.state) ? 'permission' : a.state, from: senderOf(S, a), asksAnswer: a.state === 'waiting', asksPermission: BLOCKED.includes(a.state)
     })
   }
   // One agent can be linked to several items, and it still is one agent: `main` is the one item it is shown on, the first it was put on. A closed one only when no other is open.

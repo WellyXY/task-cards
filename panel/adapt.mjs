@@ -7,9 +7,11 @@ const STATES = { ask: 'Needs you', stuck: 'Stuck', idle: 'Nobody on it', run: 'I
 
 /** What an agent that does not run is said to be, the same words in every place; its mark has the same name. Only `stopped` and `problem` say something went wrong, in red until somebody else takes it over (`taken`). */
 export const HOW = { permission: 'Waiting for your permission', stopped: 'Stopped before finishing', problem: 'Reported it couldn’t finish', asked: 'Waiting for an answer', helpers: 'Waiting for agents it sent', paused: 'Paused, not finished', unclear: 'No report yet' }
+/** One that waits for him: for his yes, or for an answer he has to give in its chat. */
+export const ANSWER = 'Waiting for your answer'
 const RESTS = ['asked', 'helpers', 'paused', 'unclear']
 // Waiting for his yes is not having stopped, and neither is being silent: a silent one still says it works.
-const agent = a => ({ id: a.id, title: a.title, says: a.says, since: a.since, allow: a.asksPermission === true, taken: a.taken === true, stuck: a.taken !== true && a.pulse.stuckAt !== null && a.pulse.state !== 'quiet' && a.asksPermission !== true, quiet: a.pulse.state === 'quiet' && a.asksPermission !== true, doing: a.pulse.state === 'stopped' && a.pulse.stuckAt === null && a.run === 'stopped' && !a.taken ? 'Just stopped' : HOW[a.run ?? a.pulse.state] ?? null, rests: a.taken === true || RESTS.includes(a.run ?? a.pulse.state), idle: a.pulse.for, run: a.run ?? null, by: a.by, from: a.from ?? null, aside: a.aside === true })
+const agent = a => ({ id: a.id, title: a.title, says: a.says, since: a.since, allow: a.asksPermission === true, answer: a.asksAnswer === true, taken: a.taken === true, stuck: a.taken !== true && a.pulse.stuckAt !== null && a.pulse.state !== 'quiet' && a.asksPermission !== true, quiet: a.pulse.state === 'quiet' && a.asksPermission !== true, doing: a.pulse.state === 'stopped' && a.pulse.stuckAt === null && a.run === 'stopped' && !a.taken ? 'Just stopped' : a.asksAnswer ? ANSWER : HOW[a.run ?? a.pulse.state] ?? null, rests: a.taken === true || RESTS.includes(a.run ?? a.pulse.state), idle: a.pulse.for, run: a.run ?? null, by: a.by, from: a.from ?? null, aside: a.aside === true })
 /** An agent is on one card only; on another that is linked to it too, only the number of that card is known. */
 const away = (a, c) => a.main != null && a.main !== c.n
 // Bots also write "等你：不用" when nothing waits for him. Counting that would call him for nothing.
