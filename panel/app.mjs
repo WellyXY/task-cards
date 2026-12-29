@@ -727,7 +727,7 @@ document.addEventListener('keydown', ev => {
   // By where the key is: with Option down it types something else.
   if (MAC && ev.code === 'KeyE' && ev.metaKey && ev.altKey && !ev.ctrlKey && !ev.shiftKey) { ev.preventDefault(); if (!ev.repeat) void ask('turn.key', undefined, 5000); return }
   if (s.open !== null && see.key(ev)) { ev.preventDefault(); return }
-  if (ev.key === 'Escape') { if (s.full) see.shut(); else if ($('extra').classList.contains('on')) { tools(false); document.querySelector('[data-tools]').focus() } else if (s.chat) shutChat(); else if (ev.target.closest('#say,#write')) { ev.target.blur(); talking = false; draw() } else if (ev.target.closest('.sure')) ev.target.closest('.sure').querySelector('[data-no]').click(); else if (s.list) { showList(false); document.querySelector('.head [data-list]')?.focus() } else if (s.open !== null) close(); else if (s.arch) shutAway(); else if (s.finding) find(false); else if (Object.values(s.f).some(Boolean)) only({}) }
+  if (ev.key === 'Escape') { if (s.full) see.shut(); else if ($('extra').classList.contains('on')) { tools(false); document.querySelector('[data-tools]').focus() } else if (s.chat) shutChat(); else if (ev.target.closest('#say,#write')) { ev.target.blur(); talking = false; draw() } else if (ev.target.closest('.sure')) ev.target.closest('.sure').querySelector('[data-no]').click(); else if (s.list) { showList(false); document.querySelector('.head [data-list]')?.focus() } else if (s.open !== null) close(); else if (s.finding) find(false); else if (s.arch) shutAway(); else if (Object.values(s.f).some(Boolean)) only({}) }
   else if (ev.key === '/' && !ev.target.closest('input,textarea,select')) { ev.preventDefault(); if (s.chat) shutChat(); find(true) }
 })
 
