@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.1
+
+- Smaller intro GIF, so the plugin downloads faster. Nothing else changed.
+
 ## 0.14.0
 
 First public version.
