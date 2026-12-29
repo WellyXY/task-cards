@@ -14,7 +14,7 @@ const nowOf = (t, m) => {
   const k = columnOf(t)
   // What came of his own answer is not the bot's sentence, so it stays.
   if (t.handed) return `<p>${t.unheard}</p>`
-  if (k === 'do') return t.agents.length || t.elsewhere.length || t.handedTo.length ? '' : (alone(t, m) || NONE) + (t.unheard ? `<p>${t.unheard}</p>` : '')
+  if (k === 'do') return t.agents.some(a => a.run) || t.elsewhere.length || t.handedTo.length ? '' : (alone(t, m) || NONE) + (t.unheard ? `<p>${t.unheard}</p>` : '')
   const old = t.now && t.nowAt && m.now - t.nowAt > 864e5 ? ` <span class="s">${span(m.now - t.nowAt)} ago</span>` : ''
   const says = t.now ? e(cut(plain(t.now), 200)) + old : t.unheard ?? ''
   return says && `<p${t.nowAt ? ` title="Written ${clock(t.nowAt)}"` : ''}>${says}</p>`
@@ -45,10 +45,10 @@ const sum = m => {
   return `<i class="mark run${live ? '' : ' off'}" aria-hidden="true"></i><b>${n ? many(n, 'agent') : 'No agents'} running</b>${y ? `<button class="you" data-jump="you">${many(y, 'card')} ${y === 1 ? 'needs' : 'need'} you</button>` : ''}`
 }
 const rail = (m, s) => {
-  const all = m.all.cols, of = (k, id) => all[k].map(x => x.t).filter(t => t?.botId === id), busy = new Set(m.busy.map(b => b.botId)), bots = new Map([...(m.board.bots ?? []).map(b => [b.id, b.name]), ...m.busy.map(b => [b.botId, b.bot])])
+  const all = m.all.cols, of = (k, id) => all[k].map(x => x.t).filter(t => t?.botId === id), busy = new Set(m.busy.map(b => b.botId)), asks = new Set(m.busy.filter(b => b.asks).map(b => b.botId)), bots = new Map([...(m.board.bots ?? []).map(b => [b.id, b.name]), ...m.busy.map(b => [b.botId, b.bot])])
   const lines = [...bots].map(([id, name]) => {
     const on = of('do', id), halt = on.find(isStuck), y = of('you', id).filter(t => !answered(t, m, s)).length, w = of('wait', id).length
-    const [color, says] = y ? ['amber', `${y} ${y === 1 ? 'needs' : 'need'} you`] : halt ? ['red', halted(halt.agents.find(a => a.stuck))] : on.length ? ['', nameOf(on[0])] : busy.has(id) ? ['', 'Working, but not on a card'] : ['', w ? `${w} waiting` : 'Nothing to do']
+    const [color, says] = y ? ['amber', `${y} ${y === 1 ? 'needs' : 'need'} you`] : halt ? ['red', halted(halt.agents.find(a => a.stuck))] : on.length ? ['', nameOf(on[0])] : asks.has(id) ? ['amber', 'Waiting for you in its own chat'] : busy.has(id) ? ['', 'Working, but not on a card'] : ['', w ? `${w} waiting` : 'Nothing to do']
     return { on: on.length ? 0 : 1, html: `<button class="bot ${color}" data-way="bot" data-v="${e(name)}" aria-pressed="${s.f?.bot === name}" title="Show only the tasks of this bot">${face(m, id)}<b>${e(cut(name, 80))}</b><span>${e(cut(says, 120))}</span></button>` }
   }).sort((a, b) => a.on - b.on)
   return lines.length ? `<h4>Bots</h4>${lines.map(x => x.html).join('')}` : ''
