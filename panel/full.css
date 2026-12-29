@@ -1,9 +1,6 @@
-/* The full page only: its line on top, the bots at the left and the five columns, as they were in 0.6.3. The side panel has list.css instead. */
+/* The full page only: its line on top, the bots at the left and the five columns, as they were in 0.6.3. The side panel has list.css instead. The colors and sizes of both are in orca.css. */
 /* The list and the line on top */
-.dark body{background:#181818}
-.dark :is(header,#find,#top,#told,#board){--page:#181818;--col:#1d1d1e;--card:#262628;--hover:#2d2d30;--edge:#333336;--t1:#f2f2f3;--t2:#cfcfd2;--t3:#a3a3a8;--t4:#a3a3a8;--amber:#ebb679;--green:#78c493;--red:#f58a80;--rest:#48484d;--field:#1d1d1e;
---you:#211b12;--youl:#5c4a2e;--youc:#2b2318;--youh:#352b1e;--yout:#e2d8c9}
-header{min-height:52px;flex:none;display:flex;align-items:center;gap:12px;padding:8px 20px;border-bottom:1px solid var(--line)}
+header{min-height:48px;flex:none;display:flex;align-items:center;gap:12px;padding:8px 20px;border-bottom:1px solid var(--line)}
 h1{font-size:var(--l);color:var(--t1);white-space:nowrap}#bots{white-space:nowrap}
 #say{width:440px;min-height:34px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;padding:0 6px 0 8px;border:1px solid var(--fieldl);border-radius:10px;background:var(--field)}
 #say:focus-within,#write:focus-within{border-color:var(--fieldf)}#say :focus-visible,#write :focus-visible{outline:0}#say select:focus-visible,.go:focus-visible{outline:2px solid var(--focus)!important;outline-offset:0}
@@ -36,13 +33,12 @@ aside #goals{margin-top:22px}.aim{display:block;width:100%;margin-bottom:8px;col
 .plan{margin:-2px 0 14px;padding-left:12px;border-left:1px solid var(--edge);color:var(--t3)}.plan p{margin-bottom:6px}.plan small{display:block;font-size:var(--s);line-height:16px;color:var(--t4)}.links{display:grid;gap:6px;justify-items:start;font-size:var(--s)}
 #board{flex:1;min-width:0;display:flex}
 #cards{flex:1;min-width:0;display:flex;gap:10px;padding:14px 16px 16px;overflow:auto hidden;scrollbar-width:none}#cards.old{opacity:.6}
-.col{flex:1 1 0;min-width:232px;display:flex;flex-direction:column;background:var(--col);border:1px solid var(--line);border-radius:12px;position:relative}
-.head{height:40px;flex:none;display:flex;align-items:center;gap:8px;padding:0 6px 0 15px}.head h2{font-size:var(--l);color:var(--t1);white-space:nowrap}.head>b{flex:1;font-size:var(--s);font-weight:400;color:var(--t3);white-space:nowrap}
-.head .btn{height:26px;padding:0 10px;font-size:var(--m)}
+.col{flex:1 1 0;min-width:220px;display:flex;flex-direction:column;background:var(--col);border:1px solid var(--line);border-radius:var(--r);position:relative}
+.head{height:40px;flex:none;display:flex;align-items:center;gap:8px;padding:0 6px 0 15px}.head h2{font-size:13px;font-weight:600;color:var(--t1);white-space:nowrap}.head>b{flex:1;font-size:var(--s);font-weight:400;color:var(--t3);white-space:nowrap}
 .list{flex:1;min-height:0;overflow:auto;padding:0 6px 6px;border-radius:0 0 12px 12px;scrollbar-width:none;mask:linear-gradient(#000 calc(100% - var(--fade)),#0000);animation:fade linear both;animation-timeline:scroll(self)}
 @keyframes fade{0%,98%{--fade:36px}100%{--fade:0px}}
-.card{display:flex;flex-direction:column;position:relative;padding:7px 10px 4px;margin-bottom:5px;border-radius:9px;background:var(--card);border:1px solid var(--edge)}
-.card:hover{background:var(--hover)}.card.open{border-color:var(--open)}.nm{display:block;width:100%;outline:0}button.nm::after{content:"";position:absolute;inset:0;border-radius:8px}.nm:focus-visible::after{outline:2px solid var(--focus);outline-offset:-2px}
+.card{display:flex;flex-direction:column;position:relative;padding:7px 10px 4px;margin-bottom:6px;border-radius:var(--r8);background:var(--tile);border:1px solid var(--line)}
+.card:hover{background:var(--tileh)}.card.open{border-color:var(--open)}.nm{display:block;width:100%;outline:0}button.nm::after{content:"";position:absolute;inset:0;border-radius:8px}.nm:focus-visible::after{outline:2px solid var(--focus);outline-offset:-2px}
 .nm b{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font-size:var(--l);color:var(--t1)}
 .who{display:flex;align-items:center;gap:6px;height:20px;font-size:var(--s);line-height:20px;white-space:nowrap}.who .ic{width:18px;height:18px;padding:3px;border-radius:5px}.who i{flex:none;margin-left:auto;font-size:var(--s);color:var(--t4);font-variant-numeric:tabular-nums}.who i em{color:var(--t3);margin-right:7px}.who i em.amber{color:var(--amber)}.who i em.red{color:var(--red)}
 .card>p{color:var(--t3);text-wrap:pretty}.card>p.red{color:var(--red)}.card>p.amber{color:var(--amber)}
@@ -51,16 +47,16 @@ aside #goals{margin-top:22px}.aim{display:block;width:100%;margin-bottom:8px;col
 .ags{margin-top:1px;line-height:22px}.ags button{position:relative;z-index:1;display:flex;gap:9px;max-width:100%;padding-right:6px;border-radius:5px;color:var(--t1)}.ags button:hover .job,.ags .rest:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--t3)}
 .ags .mark{margin-top:5.5px}.ags .mark:is(.permission,.stopped,.problem){margin-top:6.5px}.ags button>span{min-width:0}.job{white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.ags em{display:block;font-size:var(--s);color:var(--t3)}.ags em.permission{color:var(--amber);font-weight:var(--b)}.ags em.stopped:not(.taken){color:var(--red);font-weight:var(--b)}.ags .rest{padding-left:20px;color:var(--t3)}
 /* How long it runs, at the right end of its line, in a width of its own; and when the task began, at the right end of the title, or under it where the column is narrow. */
-.ran,.began{flex:none;font-size:var(--m);font-weight:400;color:var(--t3);white-space:nowrap;font-variant-numeric:tabular-nums}.card .ran{min-width:56px;margin-left:auto;text-align:right}.ags li:has(>.ran){display:flex}.ags li:has(>.ran)>button{flex:1;min-width:0;padding-right:0}
-.nm:has(.began){display:flex;flex-wrap:wrap;gap:0 12px}.nm:has(.began)>b{flex:1 1 130px;min-width:0}.began{order:1;margin-left:auto;line-height:20px}
+.ran,.began{flex:none;font-size:var(--s);font-weight:400;color:var(--t3);white-space:nowrap;font-variant-numeric:tabular-nums}.card .ran{min-width:56px;margin-left:auto;text-align:right}.ags li:has(>.ran){display:flex}.ags li:has(>.ran)>button{flex:1;min-width:0;padding-right:0}
+.nm:has(.began){display:flex;flex-wrap:wrap;gap:0 12px}.nm:has(.began)>b{flex:1 1 170px;min-width:0}.began{order:1;line-height:20px}
 .nocard{padding-bottom:7px;border-style:dashed}.nocard,.nocard:hover{background:none!important}.card>p.nm{font-size:var(--l);font-weight:var(--b);color:var(--t3)}
 .bar{display:flex;align-items:center;gap:3px;height:16px;margin-top:1px}.bar span{flex:none;width:44px;font-size:var(--s);line-height:16px;color:var(--t3)}.bar u{flex:1;height:2px;border-radius:2px;background:var(--rest)}.bar .on{background:var(--c)}.bar .at{background:color-mix(in srgb,var(--c) 50%,var(--rest))}
 .card>p.ok{display:flex}.ok{display:flex;align-items:center;gap:8px;color:var(--green)!important}.ok svg{width:14px;height:14px}.done .card,.found .card,.you .card{padding-bottom:7px}.card>p.unset{font-size:var(--s);line-height:16px;color:var(--t4)}
 .card .from{font-size:var(--s);line-height:16px;color:var(--t4)}.card.moved{border-color:var(--open)}
 .talking .ref{position:relative;z-index:1;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.col.you{background:var(--you);border-color:var(--youl)}.you .head h2,.you .head>b,.you .nm b{color:var(--amber)}
-.you .card{background:var(--youc);border-color:var(--youl)}.you .card:hover{background:var(--youh)}.you .card.open{border-color:var(--youo)}
-.you .card>p:not(.who,.nm){color:var(--yout)}.list>.card:last-child{margin-bottom:0}
+.col.you{background:var(--ask);border-color:var(--askl)}.you .head h2,.you .head>b{color:var(--amber)}
+.you .card{border-color:var(--askl)}.you .card.open{border-color:var(--amber)}
+.you .card>p:not(.who,.nm,.ok,.amber,.red){color:var(--t2)}.list>.card:last-child{margin-bottom:0}
 .more.link{display:block;margin:4px 8px 8px;font-size:var(--s);line-height:16px}.loose{padding:4px 8px 8px}.loose .card{margin-top:6px}.loose .fold{margin-bottom:8px}.aims{display:none}
 .found{flex:1 1 100%}.found .list{padding-left:max(8px,50% - 430px);padding-right:max(8px,50% - 430px)}.found .head b{flex:none;padding-right:8px}
 .pick{position:absolute;z-index:3;top:40px;right:-1px;width:min(520px,calc(200% + 10px));max-height:calc(100% - 48px);display:flex;flex-direction:column;background:var(--pick);border:1px solid var(--pickl);border-radius:12px;box-shadow:var(--shade)}
@@ -71,10 +67,12 @@ aside #goals{margin-top:22px}.aim{display:block;width:100%;margin-bottom:8px;col
 .opened #cards{margin-right:520px}.opened .col{flex:none;width:max(256px,calc((100% - 30px)/4))}.opened .found{width:100%}
 .opened .nm b{white-space:normal}.opened .who em{margin-right:5px}}
 @media(min-width:1180px) and (max-width:1750px){aside{width:236px;padding-left:16px}.page::before{left:235px}#cards{padding:10px;gap:8px}#say{width:400px}.tools{left:10px;gap:0}}
-@media(min-width:1180px) and (max-width:1500px){aside,.page::before{display:none}.tools{position:static}.tool span{display:none}.aims{display:block;flex:none;width:260px;padding:14px 4px;overflow:auto}.col{flex:1 0 max(232px,calc((100% - 32px)/5))}.head{gap:6px}.head>b{padding-right:4px}}
+@media(min-width:1180px) and (max-width:1500px){aside,.page::before{display:none}.tools{position:static}.tool span{display:none}.aims{display:block;flex:none;width:260px;padding:14px 4px;overflow:auto}.col{flex:1 0 max(220px,calc((100% - 32px)/5))}.head{gap:6px}.head>b{padding-right:4px}}
+/* Where the column is too narrow for the word beside Approve all, the number stands alone, as in the side panel. */
+@media(min-width:1180px) and (max-width:1300px){.you .head:has(.btn)>b>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 /* Narrower than that, and the side panel: one column, what needs him first */
 @media(max-width:1179px){
-header{min-height:0;flex-wrap:wrap;gap:0 9px;padding:0 12px 10px 16px;border:0}h1,aside,#bots,.page::before{display:none}
+header{min-height:0;flex-wrap:wrap;gap:0 9px;padding:0 max(12px,50% - 428px) 10px max(16px,50% - 424px);border:0}h1,aside,#bots,.page::before{display:none}
 #sum{order:0;height:44px;flex:1}.tools{position:static;order:0;margin-left:auto;gap:2px}.tool{padding:0 6px}.tool span{display:none}#say{order:1;width:auto;flex:1 0 calc(100% + 8px);height:auto;min-height:34px;margin:0 -2px 0 -6px;padding:0 5px 0 10px;border-radius:9px;border-color:var(--edge)}#say select{font-weight:var(--b);field-sizing:content}
 #find,#top,#told{padding-left:12px;padding-right:12px}#find{padding-top:0}#top,#told{padding-top:2px}
 #cards{flex-direction:column;overflow:hidden auto;padding:0 max(10px,50% - 430px) 96px;gap:8px}.col{flex:none;width:auto;min-width:0}.list{overflow:visible;mask:none;animation:none}.head{height:34px}.sift{display:none}.you .head .btn{margin-left:auto}

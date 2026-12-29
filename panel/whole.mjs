@@ -27,7 +27,7 @@ const card = (t, m, s) => {
 const section = (k, n, body, m, s, more = '') => {
   const all = k === 'you' && m.can.has('approve') && picks(m, s), on = all && !!s.list, tight = k === 'you' && m.shown.cols.you.length > 2
   if (!n && !body && !more && isNew(m)) return ''
-  return `<section class="col ${k}${n ? '' : ' none'}${body || more ? '' : m.shown.some1 ? ' bare sift' : ' bare'}${tight ? ' tight' : ''}${on ? ' picking' : ''}" data-col="${k}"><div class="head"><h2>${COLUMNS[k]}</h2><b>${many(n, 'card')}</b>${all && !on ? '<button class="btn" data-list aria-expanded="false">Approve all</button>' : ''}${k === 'done' ? allAway(doneOf(m).length) : k === 'wait' ? heads : ''}</div>${on ? list(m, s) : ''}<div class="list">${body || (more ? '' : hint(k, m.shown.some1))}${more}</div></section>`
+  return `<section class="col ${k}${n ? '' : ' none'}${body || more ? '' : m.shown.some1 ? ' bare sift' : ' bare'}${tight ? ' tight' : ''}${on ? ' picking' : ''}" data-col="${k}"><div class="head"><h2>${COLUMNS[k]}</h2><b>${many(n, 'card').replace(' ', '<span> ')}</span></b>${all && !on ? '<button class="btn" data-list aria-expanded="false">Approve all</button>' : ''}${k === 'done' ? allAway(doneOf(m).length) : k === 'wait' ? heads : ''}</div>${on ? list(m, s) : ''}<div class="list">${body || (more ? '' : hint(k, m.shown.some1))}${more}</div></section>`
 }
 const WIDE = ['todo', 'do', 'wait', 'you', 'done'], NARROW = ['you', 'do', 'wait', 'todo', 'done']
 const home = (m, s) => {

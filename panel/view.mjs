@@ -242,7 +242,7 @@ const home = (m, s) => {
 const runs = m => crewOf(m).filter(x => x.a.run === 'working')
 const sum = (m, s) => {
   const l = runs(m), n = m.working ?? l.length, y = count(m, 'you'), live = n && m.board.ok && !m.old, on = !!s.folds?.who
-  const says = `<i class="mark run${live ? '' : ' off'}" aria-hidden="true"></i><b>${n ? many(n, 'agent') : 'No agents'} running</b>`
+  const says = `<i class="mark run${live ? '' : ' off'}" aria-hidden="true"></i><b>${n ? many(n, 'agent') : 'No agents'}<span class="r"> running</span></b>`
   return `${l.length ? `<button class="n" data-fold="who" data-on="${on ? '' : 1}" aria-expanded="${on}" aria-controls="who">${says}${DOWN}</button>` : `<span class="n">${says}</span>`}${y ? `<button class="you" data-jump="you">${y} <span class="w">${y === 1 ? 'card' : 'cards'} </span>${y === 1 ? 'needs' : 'need'} you</button>` : ''}`
 }
 /** The agents that run, each with the card it is on. */

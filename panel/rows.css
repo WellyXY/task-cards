@@ -1,48 +1,45 @@
 /* Waiting and Done, on both pages. Their look follows the width of the section, not of the window. */
-[data-place=full]{--floor:#f1f1f1;--side:14px;--gut:64px}[data-place=full].dark{--floor:#101010}
-.col:is(.wait,.done){container:rows/inline-size;--rule:color-mix(in srgb,var(--t1) 10%,var(--page))}
-.wait .card,.done .card{--stop:var(--gut);display:grid;align-items:start;margin:0;padding:9px 16px 10px var(--side);border:0;border-radius:0;background:none;line-height:20px}
+[data-place=full]{--side:14px;--gut:64px}
+.col:is(.wait,.done){container:rows/inline-size}
+.wait .card,.done .card{--stop:calc(var(--gut) - var(--side) + 8px);display:grid;align-items:start;margin:0 calc(var(--side) - 8px);padding:8px;border:0;border-radius:var(--r6);background:none;line-height:20px}
 .wait .card:is(:hover,.open,.moved),.done .card:is(:hover,.open,.moved){background:var(--goh)}
-.wait .card+.card::before,.done .card+.card::before{content:"";position:absolute;left:var(--side);right:16px;top:0;border-top:1px solid var(--rule)}
-:is(.wait,.done) .card .nm{display:block;width:auto;max-width:100%;font-size:14px;line-height:20px;font-weight:var(--b)}:is(.wait,.done) .card .nm b{display:block;overflow:visible;-webkit-line-clamp:none;white-space:normal;font-size:14px;color:var(--t1)}.done .card .nm b{color:var(--t2)}
-:is(.wait,.done) .card :is(p,.lab){font-size:13px;line-height:20px;padding:0;overflow-wrap:anywhere;text-wrap:pretty}
+.wait .card+.card::before,.done .card+.card::before{content:"";position:absolute;left:8px;right:8px;top:0;border-top:1px solid var(--rule)}
+:is(.wait,.done) .card .nm{display:block;width:auto;max-width:100%;font-size:13px;line-height:20px;font-weight:var(--b)}:is(.wait,.done) .card .nm b{display:block;overflow:visible;-webkit-line-clamp:none;white-space:normal;font-size:13px;color:var(--t1)}.done .card .nm b{color:var(--t2)}
+:is(.wait,.done) .card :is(p,.lab){font-size:12px;line-height:18px;padding:0;overflow-wrap:anywhere;text-wrap:pretty}
 .cut{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 /* Over what opens the card, so that its own tip is seen; a press on it opens the card all the same. */
 .tip{position:relative;z-index:1;cursor:pointer}
-:is(.wait,.done) .card .who{display:flex;align-items:center;min-width:0;height:20px;margin:0;color:var(--t3)}:is(.wait,.done) .card .who :is(.ic,.el){display:block}:is(.wait,.done) .card .who .ic{--c:var(--t3);width:16px;height:16px;padding:1px;background:none}
-:is(.wait,.done) .who .ic :is(path,circle):not(.o){fill:var(--c);stroke:none}:is(.wait,.done) .who .ic circle+circle{opacity:.55}:is(.wait,.done) .card .who i{font-size:13px;color:var(--t3)}
+:is(.wait,.done) .card .who{display:flex;align-items:center;min-width:0;height:20px;margin:0;font-size:12px;color:var(--t3)}:is(.wait,.done) .card .who :is(.ic,.el){display:block}:is(.wait,.done) .card .who .ic{--c:var(--t3);width:16px;height:16px;padding:1px;background:none}
+:is(.wait,.done) .who .ic :is(path,circle):not(.o){fill:var(--c);stroke:none}:is(.wait,.done) .who .ic circle+circle{opacity:.55}:is(.wait,.done) .card .who i{flex:none;font-size:12px;color:var(--t3)}
 :is(.wait,.done) .card .from{display:block;color:var(--t3)}
 
 /* Waiting: how much it matters, the task with its bot under it, what is left, and brightest what it waits for */
-.wait .card,.heads{grid-template-columns:64px minmax(184px,.95fr) minmax(0,1fr) minmax(0,1fr);column-gap:14px;padding-right:var(--gut)}.wait .card{grid-template-rows:auto 1fr}
-.wait .card>.pr{grid-area:1/1}.wait .card>.nm{grid-area:1/2}.wait .card>.who{grid-area:2/2;gap:7px;margin-left:-2px}.wait .card .who i{margin-left:0}.wait .card>.from{grid-area:3/2/auto/-1}
-.wait .card>.todo{grid-area:1/3/3/auto;color:var(--t3)}.wait .card>.for{grid-area:1/4/3/auto;color:var(--t1)}.when{color:var(--t3)}
+.wait .card,.heads{grid-template-columns:60px minmax(184px,1.1fr) minmax(0,1fr) minmax(0,1fr);column-gap:14px}.wait .card{grid-template-rows:auto 1fr}
+.wait .card>.pr{grid-area:1/1}.wait .card>.nm{grid-area:1/2}.wait .card>.who{grid-area:2/2;gap:5px;margin-left:-2px}.wait .card .who i{margin-left:0;min-width:0}.wait .card>.from{grid-area:3/2/auto/-1}
+.wait .card>.cell{padding-top:1px}.wait .card>.todo{grid-area:1/3/3/auto;color:var(--t3)}.wait .card>.for{grid-area:1/4/3/auto;color:var(--t1)}.when{color:var(--t3)}
 .lab{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);color:var(--t3)}.cell{min-width:0}
-.pr{width:64px;height:20px;border-radius:10px;background:var(--pf);color:var(--pt);font-size:12px;font-weight:500;line-height:20px;text-align:center;white-space:nowrap}.pr.n{font-weight:400}
-.pr.h{--pf:#f0b9bf;--pt:#74152a}.pr.m{--pf:#cdcdd0;--pt:#2a2a2e}.pr.l{--pf:#dcdcde;--pt:#545458}.pr.n{--pf:#e5e5e6;--pt:#626267}
-.dark .pr.h{--pf:#813140;--pt:#fff1f2}.dark .pr.m{--pf:#3d3d40;--pt:#ededef}.dark .pr.l{--pf:#2a2a2c;--pt:#b4b4b8}.dark .pr.n{--pf:#1c1c1e;--pt:#949498}
-.col.wait>.head{height:auto;flex-wrap:wrap;align-items:baseline;padding:12px 0 0}.wait>.head h2{margin-left:var(--side)}.sub{margin:0 0 0 12px;font-size:13px;line-height:20px;color:var(--t3);white-space:nowrap}
-.heads{flex:0 0 100%;display:grid;height:26px;margin-top:6px;padding-left:var(--side);font-size:13px;line-height:20px;color:var(--t3)}.heads span{grid-column:3}.heads span+span{grid-column:4}
+.col.wait>.head{height:auto;flex-wrap:wrap;align-items:baseline;padding:10px 0 0}.wait>.head h2{margin-left:var(--side)}.sub{margin:0 0 0 10px;font-size:12px;line-height:16px;color:var(--t3);white-space:nowrap}
+.heads{flex:0 0 calc(100% - 2*var(--side));display:grid;height:26px;margin:4px var(--side) 0;border-bottom:1px solid var(--rule);font-size:12px;line-height:18px;color:var(--t3)}.heads span{grid-column:3}.heads span+span{grid-column:4}
 
 /* Done: what came of it, and under that, quiet and with an open circle, what has not happened outside */
-.done .card{grid-template-columns:168px minmax(0,1fr) 152px;column-gap:16px}.done .card>.nm{grid-area:1/1}.res{grid-area:1/2;min-width:0;color:var(--t2)}.none{color:var(--t3)}.done .card>.who{grid-area:1/3;gap:6px}.done .card .who i{margin-left:auto}.done .card>.from{grid-area:2/2/auto/-1}
-:is(.wait,.done) .card .out{padding-left:16px;color:var(--t3)}.out::before{content:"";position:absolute;left:1px;top:6px;width:8px;height:8px;border:1.5px solid var(--t3);border-radius:50%}
-.tail{display:flex;gap:6px;padding:8px var(--side) 8px calc(var(--side) - 10px);border-block:1px solid var(--rule)}.tail button{display:flex;align-items:center;gap:7px;height:32px;padding:0 10px;border-radius:8px;color:var(--t2);font-size:13px;font-weight:var(--b)}.tail button:hover{background:var(--goh);color:var(--t1)}.tail svg{width:10px;height:10px;stroke-width:1.5}
+.done .card{grid-template-columns:168px minmax(0,1fr) 152px;column-gap:16px}.done .card>.nm{grid-area:1/1}.res{padding-top:1px;grid-area:1/2;min-width:0;color:var(--t2)}.none{color:var(--t3)}.done .card>.who{grid-area:1/3;gap:6px}.done .card .who i{margin-left:auto}.done .card>.from{grid-area:2/2/auto/-1}
+:is(.wait,.done) .card .out{padding-left:16px;color:var(--t3)}.out::before{content:"";position:absolute;left:1px;top:5px;width:8px;height:8px;border:1.5px solid var(--t3);border-radius:50%}
+.tail{display:flex;gap:6px;padding:8px var(--side) 8px calc(var(--side) - 10px);border-top:1px solid var(--rule)}.tail button{display:flex;align-items:center;gap:7px;height:28px;padding:0 10px;border-radius:var(--r8);color:var(--t2);font-size:12px;font-weight:var(--b)}.tail button:hover{background:var(--goh);color:var(--t1)}.tail svg{width:10px;height:10px;stroke-width:1.5}
 
 /* A narrow section: the tag stands at the top of the labels, and the title and both texts share one left edge. The bot is not named. */
 @container rows (max-width:599.9px){
-.heads{display:none}.wait .card,.done .card{grid-template-columns:70px minmax(0,1fr) auto;column-gap:8px;padding-right:12px}.wait .card{grid-template-rows:none}.wait .card+.card::before,.done .card+.card::before{right:12px}
-.wait .card>.who,.done .card>.who{grid-area:1/3;gap:8px;margin:0}:is(.wait,.done) .card .who .el{display:none}[data-place=side] :is(.wait,.done) .card .who .ic{display:none}:is(.wait,.done) .card .who i{min-width:28px;text-align:right}
-.wait .card>.cell{grid-area:auto/1/auto/-1;display:grid;grid-template-columns:subgrid;margin-top:2px}.lab{position:static;width:auto;height:auto;clip-path:none}.cell p{grid-column:2/-1}
+.heads{display:none}.wait .card,.done .card{grid-template-columns:70px minmax(0,1fr) auto;column-gap:8px;}.wait .card{grid-template-rows:none}
+.wait .card>.who,.done .card>.who{grid-area:1/3;gap:6px;margin:0}:is(.wait,.done) .card .who .el{display:none}[data-place=side] :is(.wait,.done) .card .who .ic{display:none}:is(.wait,.done) .card .who i{min-width:28px;text-align:right}
+.wait .card>.cell{grid-area:auto/1/auto/-1;display:grid;grid-template-columns:subgrid;margin-top:1px;padding-top:0}.lab{position:static;width:auto;height:auto;clip-path:none}.cell p{grid-column:2/-1}
 .done .card>.nm{grid-area:1/1/auto/3}.done .card>.res{grid-area:2/1/auto/-1;margin-top:1px}.wait .card>.from{grid-area:auto/2/auto/-1}.done .card>.from{grid-area:auto/1/auto/-1}
-/* Its title stays clear of the strip where Orca's own button floats. */
-[data-place=side] :is(.wait,.done) .card{grid-template-columns:70px minmax(0,1fr) minmax(calc(var(--gut) - 12px),auto)}
 }
+/* Narrower still: the tag and the number have a line of their own, and every text the whole width. */
+@container rows (max-width:339.9px){.wait .card>.nm{grid-area:2/1/auto/-1;margin-top:3px}.wait .card>.cell{display:block}.wait .card>.cell .lab{display:block;margin-top:3px}.wait .card>.from{grid-column:1/-1}}
 /* In the side panel */
-[data-place=side] .done>.head{border-bottom-color:var(--rule)}@container rows (max-width:599.9px){[data-place=side] .wait>.head h2{margin-bottom:12px}}
-/* On the full page each is a column that scrolls by itself, on the same lower floor. */
-[data-place=full] .col:is(.wait,.done){background:var(--floor)}[data-place=full] .col:is(.wait,.done)>.head{border-bottom:1px solid var(--rule)}[data-place=full] .col:is(.wait,.done)>.list{padding:0 0 6px}
-[data-place=full] .wait>.head{gap:0 8px;padding:10px 0 0}[data-place=full] .wait>.head h2{margin-bottom:9px}[data-place=full] .wait .sub{margin:0 15px 0 auto}[data-place=full] .heads{margin:0}
+@container rows (max-width:599.9px){[data-place=side] .wait>.head h2{margin-bottom:10px}}
+/* On the full page each is a column that scrolls by itself. */
+[data-place=full] .col:is(.wait,.done)>.list{padding:0 0 6px}
+[data-place=full] .wait>.head{gap:0 8px;padding:10px 0 0}[data-place=full] .wait>.head h2{margin-bottom:9px}[data-place=full] .wait .sub{margin:0 15px 0 auto}[data-place=full] .heads{margin-top:0}
 [data-place=full] .done :is(.loose,.list>.empty){padding-inline:0}[data-place=full] .done :is(.loose>:not(.card),.list>.empty,.list>.aw-in){margin-inline:var(--side)}
 @container rows (max-width:250px){.sub{display:none}}
 /* A card whose agent is counted on another one */
