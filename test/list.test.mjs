@@ -46,3 +46,12 @@ test('an agent that waits for an answer is not said to wait for permission', asy
     await both({ ...spec, items: [] }, p => assert.match(words(p.cards), new RegExp(line)))
   }
 })
+
+test('a second card of one agent says it is being done only while that agent works', async () => {
+  const of = chat => ({ items: [item(1), item(2)], workers: [{ id: 'a1', item: [1, 2], chat: 'a' }], chats: [{ id: 'a', ...chat }] })
+  await says(of({}), /Being done in #1/, 2)
+  for (const chat of [{ state: 'blocked' }, { state: 'done', end: 'success' }, { state: 'done', end: 'failure', since: NOW - HOUR }]) {
+    await both(of(chat), p => { assert.match(cardOf(p, 2), /Its agent is on #1/); assert.doesNotMatch(p.cards, /Being done/) })
+    assert.doesNotMatch(words((await shows(world(of(chat)), { open: 2 })).detail), /Being done/)
+  }
+})

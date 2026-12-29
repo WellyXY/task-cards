@@ -121,8 +121,10 @@ export const lines = (agents, bot, key, m, s) => {
   const line = a => `<li data-a="${e(a.id)}"><button data-open="${e(a.id)}" title="${e(cut(a.title, 1000))}\nOpen in Orca">${sign(HOW[a.run] ? a.run : 'run', a.taken)}<span><span class="job">${e(a.title)}</span>${HOW[a.run] ? `<em class="${a.run}${a.taken ? ' taken' : ''}">${a.answer ? ANSWER : HOW[a.run]}</em>` : ''}${a.from && a.from !== bot ? `<em>Sent by ${e(cut(a.from, 40))}</em>` : ''}</span></button>${runTime(a, m)}</li>`
   return l.length ? `<ul class="ags">${(all ? l : l.slice(0, MOST - 1)).map(line).join('')}${rest.length ? `<li><button class="rest" data-fold="${key}" data-on="1" aria-expanded="false">${rest.length} more${rest.every(a => !HOW[a.run]) ? ' running' : ''}</button></li>` : ''}</ul>` : ''
 }
+/** On which other cards its agents are; "being done" only where one works. */
+export const thereSays = t => { const l = (says, on) => on.length ? [`${says} ${on.map(n => `#${n}`).join(', ')}`] : []; return [...l('Being done in', t.elsewhere.filter(n => !t.rested.includes(n))), ...l('Its agent is on', t.rested)].join('. ') }
 /** No ring and no time: that agent is counted on the other card. */
-export const there = t => t.elsewhere.length && !closed(t) ? `<p class="there">Being done in ${t.elsewhere.map(n => `#${n}`).join(', ')}</p>` : ''
+export const there = t => t.elsewhere.length && !closed(t) ? `<p class="there">${thereSays(t)}</p>` : ''
 /** The one sentence of a card: what the bot wrote it does now, else the step it is at, else nothing. What came of his own answer goes first, and a step that still asks him after he answered is not shown. */
 const sentence = (t, m, s) => {
   if (t.unheard) return t.unheard

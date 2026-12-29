@@ -8,7 +8,7 @@ import { back, bar, beside, missing, under, windowed } from './frames.mjs'
 import { hands } from './handed.mjs'
 import { links, older } from './links.mjs'
 import { trail } from './trail.mjs'
-import { began, came, CROSS, cut, e, exact, goes, goesOut, halted, hl, isPublic, lacking, lacks, long, many, nameOf, note, plain, POSES, rich, RISK, span, state, stamp, stepNow, there, TICK, tile, time, toward, verdict, wants, fold } from './view.mjs'
+import { began, came, CROSS, cut, e, exact, goes, goesOut, halted, hl, isPublic, lacking, lacks, long, many, nameOf, note, plain, POSES, rich, RISK, span, state, stamp, stepNow, there, thereSays, TICK, tile, time, toward, verdict, wants, fold } from './view.mjs'
 
 /* Each bot's picture: its mark and the ground behind the window, by its place among the bots. Five tones, light to deep. */
 const BOTS = [
@@ -113,7 +113,7 @@ const work = t => t.before && t.after ? both(t) : stepsOf(t) ?? both(t)
 /** One sentence where there is no window: the bot's own Now, else what Orca knows. */
 const sentence = (t, m) => {
   const a = t.agents.find(onIt)
-  return t.now ? plain(t.now) : t.unheard ? t.unheard : closed(t) && t.closeNote ? cut(plain(t.closeNote).split('\n')[0], 200) : closed(t) ? '' : t.waitingFor ? `Waiting for ${plain(t.waitingFor)}` : a ? a.title : t.botWorking ? `${t.bot} is working on it` : t.elsewhere.length ? `Being done in ${t.elsewhere.map(n => `#${n}`).join(', ')}` : t.status === 'planned' ? 'Not started yet' : ''
+  return t.now ? plain(t.now) : t.unheard ? t.unheard : closed(t) && t.closeNote ? cut(plain(t.closeNote).split('\n')[0], 200) : closed(t) ? '' : t.waitingFor ? `Waiting for ${plain(t.waitingFor)}` : a ? a.title : t.botWorking ? `${t.bot} is working on it` : t.elsewhere.length ? thereSays(t) : t.status === 'planned' ? 'Not started yet' : ''
 }
 /* Details */
 const CHECK = { 過: ['p', 'Passed'], 沒過: ['f', 'Failed'], 沒驗: ['n', 'Not checked yet'], 等你看: ['n', 'For you to check'] }
