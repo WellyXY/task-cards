@@ -134,7 +134,7 @@ export async function snapshot(o = reader(), now = Date.now, memo = memory()) {
     return { bots, items: await events(o, items.flat(), memo) }
   })
   const workers = o.all('List of agents', 'workers', 'orchestration', 'worker-list', '--full').then(l => l.map(w => ({
-    d: w.dispatchId, t: w.taskId, parent: w.projection.parent?.taskId ?? null, live: w.projection.outcome === 'in_progress', failed: w.projection.outcome === 'failed', alive: w.projection.liveness?.verdict === 'live', exited: w.projection.liveness?.verdict === 'exited', heard: w.projection.evidence?.lastObservedAt ?? null,
+    d: w.dispatchId, t: w.taskId, parent: w.projection.parent?.taskId ?? null, live: w.projection.outcome === 'in_progress', failed: w.projection.outcome === 'failed', alive: w.projection.liveness?.verdict === 'live', activity: w.projection.stage?.activity ?? null, exited: w.projection.liveness?.verdict === 'exited', heard: w.projection.evidence?.lastObservedAt ?? null,
     agent: w.projection.provider?.id ?? null, handle: w.agentTerminalHandle ?? null, ws: w.resource?.worktreeId ?? w.projection.workspace?.id ?? null,
     s: (w.resource?.endpointIncarnation ?? '').replace('structured:', '') || null
   })))

@@ -76,6 +76,9 @@ export const results = S => {
 }
 const byItem = list => { const m = new Map(); for (const x of list) for (const n of x.items.length ? x.items : [null]) m.get(n)?.push(x) ?? m.set(n, [x]); return m }
 
+/** Orca's own word that a worker is at work, for one whose chat it does not list: `worktree ps` leaves out a workspace Orca was not told of. Live alone is not enough, and neither is having just begun. */
+const atIt = w => w.live && w.alive && w.activity === 'working'
+
 /**
  * What a running agent is really doing. `for`: how long in ms. `stuckAt`: from when it needs a
  * look because it will not go on by itself, else null. The waits are goals.mjs's: 15 minutes once
@@ -87,8 +90,8 @@ const byItem = list => { const m = new Map(); for (const x of list) for (const n
 const BROKE = ['failure', 'cancellation'] // how Orca says a turn ended; `success` is the third
 const pulse = (w, a, helpers, since, now) => {
   const is = (state, from = null, wait = 0) => ({ state, for: from === null ? null : now - from, stuckAt: wait !== null && from !== null && now - from >= wait ? from + wait : null })
-  // A terminal that Orca calls live but lists nowhere: nobody knows what is done in it.
-  if (!a) return w.alive && !w.handle?.startsWith('term_') || now - (since ?? 0) < STARTING ? is('working') : w.exited ? { ...is('stopped', w.heard ?? since), stuckAt: w.heard ?? since ?? 0 } : is('unclear', w.heard ?? since, null)
+  // A terminal that Orca calls live but lists nowhere, and says no more of: nobody knows what is done in it.
+  if (!a) return atIt(w) || w.alive && !w.handle?.startsWith('term_') || now - (since ?? 0) < STARTING ? is('working') : w.exited ? { ...is('stopped', w.heard ?? since), stuckAt: w.heard ?? since ?? 0 } : is('unclear', w.heard ?? since, null)
   const from = a.since ?? a.seen ?? now
   if (BLOCKED.includes(a.state)) return is('needs_you', from)
   if (a.state === 'done') return helpers ? is('helpers', from, null) : BROKE.includes(a.end) || w.exited && a.end !== 'success' ? is('stopped', from, QUARTER) : is(a.end === 'success' && !w.exited ? 'paused' : 'unclear', from, null)
@@ -138,17 +141,17 @@ const senderOf = (S, a) => {
   for (let id = a?.parent; id && !seen.has(id); id = S.agents[id]?.parent) { seen.add(id); if (S.agents[id]?.home) return S.agents[id].home }
   return a?.bot ?? null
 }
-/** What the list says of an agent: 'working'; 'permission'; 'asked' and 'helpers', whose turn is over but who will go on by themselves; 'paused', 'unclear' and 'stopped' as in `pulse`; null when Orca does not show its chat (yet). */
-const runOf = (w, a, p, S, since) => !a ? p.state === 'working' ? null : p.state : BLOCKED.includes(a.state) ? 'permission' : a.state !== 'done' ? a.state
+/** What the list says of an agent: 'working'; 'permission'; 'asked' and 'helpers', whose turn is over but who will go on by themselves; 'paused', 'unclear' and 'stopped' as in `pulse`; null when Orca does not show its chat (yet) and does not say it works either. */
+const runOf = (w, a, p, S, since) => !a ? p.state === 'working' && !atIt(w) ? null : p.state : BLOCKED.includes(a.state) ? 'permission' : a.state !== 'done' ? a.state
   : p.state === 'helpers' ? 'helpers' : S.asked?.some(q => q.d === w.d || q.s === w.s && q.at >= (since ?? 0)) ? 'asked' : p.state
 
 /** `saved` is the priority the owner picked; `history` is every result, including ones Orca has dropped; `since` is when the owner last looked. */
 export const cards = (S, saved = {}, history = results(S), since = null) => {
   const whose = owners(S), linkOf = new Map(S.items.flatMap(i => i.links.filter(l => l.kind === 'dispatch').map(l => [l.latest ?? l.ref, l])))
   const live = S.workers.filter(w => w.live), sent = new Set(live.map(w => w.parent).filter(Boolean))
-  // One chat can have more than one job open. Its line is the job Orca names at the chat, else the newest.
+  // One chat can have more than one job open. Its line is the job Orca names at the chat, else the newest; without a chat to see, the newest of those Orca says are worked on.
   const jobs = Map.groupBy(live.filter(w => w.s), w => w.s), started = w => linkOf.get(w.d)?.startedAt ?? 0
-  const pick = (l, a) => l.find(w => a?.title && S.tasks[w.t] === a.title) ?? l.reduce((x, w) => started(w) > started(x) ? w : x)
+  const newest = l => l.reduce((x, w) => started(w) > started(x) ? w : x), pick = (l, a) => l.find(w => a?.title && S.tasks[w.t] === a.title) ?? newest(!a && l.some(atIt) ? l.filter(atIt) : l)
   const running = live.map(w => {
     const a = S.agents[w.s], l = linkOf.get(w.d), since = l?.startedAt ?? w.started ?? a?.since ?? null, p = pulse(w, a, sent.has(w.t), since, S.at)
     return {
@@ -195,7 +198,7 @@ export const cards = (S, saved = {}, history = results(S), since = null) => {
   const over = c => CLOSED.includes(c.status) // not the stage: a bot may write "完成" and still ask the owner
   const rank = c => [over(c) ? 1 : 0, c.asks.length || c.agents.some(a => a.pulse.stuckAt !== null) ? 0 : 1, over(c) ? 0 : PRIORITIES.indexOf(c.priority), c.agents.length || c.botWorking ? 0 : 1, -c.at]
   const order = (a, b) => { const x = rank(a), y = rank(b), k = x.findIndex((v, j) => v !== y[j]); return k < 0 ? 0 : x[k] - y[k] }
-  return { at: S.at, since, bots: S.bots, busy: atWork(S), working: sentChats(S).filter(([, a]) => a.state === 'working').length, cards: list.sort(order), loose: { agents: now.get(null) ?? [], past: (past.get(null) ?? []).length } }
+  return { at: S.at, since, bots: S.bots, busy: atWork(S), working: new Set(running.filter(a => a.run === 'working').map(a => a.session ?? a.id)).size, cards: list.sort(order), loose: { agents: now.get(null) ?? [], past: (past.get(null) ?? []).length } }
 }
 
 /** One past result as the card lists it. Handing in is not passing: `verdict` is null until a bot judged it. `agents` are those on it now: one of them may have `taken` over what another did not finish. */

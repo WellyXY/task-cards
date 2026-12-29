@@ -8,10 +8,11 @@ import { execFile } from 'node:child_process'
 export const open = async (a, orca, o) => {
   const chat = a.handle?.startsWith('structworker_') || !a.handle && !!a.home // a bot's own chat has no handle
   try {
-    if (!chat) {
+    // One whose chat Orca does not list may have no handle to go by: then there is only its workspace.
+    if (!chat && a.handle) {
       const r = await o.call('Open the agent', null, 'terminal', 'switch', '--terminal', a.handle)
       if (r.focus?.navigated !== false) return { ok: true, what: 'agent', note: null }
-    } else if (a.home && a.session) {
+    } else if (chat && a.home && a.session) {
       const r = await o.call('Open the agent', null, 'bot', 'chats', 'open', '--bot', a.home, '--chat', a.session, '--focus')
       if (r.focused) return { ok: true, what: 'agent', note: null }
     }
@@ -20,7 +21,7 @@ export const open = async (a, orca, o) => {
   try {
     await orca.host.call('workspace.open', { workspaceId: a.ws })
     return { ok: true, what: 'workspace', note: `Its workspace is open. Now click the tab “${a.title}” at the top` }
-  } catch (e) { return { ok: false, error: e.message } }
+  } catch (e) { return { ok: false, error: `Orca cannot open its workspace: ${e.message}` } }
 }
 
 // Orca's own link to one item, so the owner answers there himself. Handed to macOS without a shell.
