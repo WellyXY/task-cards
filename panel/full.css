@@ -1,0 +1,99 @@
+/* The full page only: its line on top, the bots at the left and the five columns, as they were in 0.6.3. The side panel has list.css instead. */
+/* The list and the line on top */
+.dark body{background:#181818}
+.dark :is(header,#find,#top,#told,#board){--page:#181818;--col:#1d1d1e;--card:#262628;--hover:#2d2d30;--edge:#333336;--t1:#f2f2f3;--t2:#cfcfd2;--t3:#a3a3a8;--t4:#a3a3a8;--amber:#ebb679;--green:#78c493;--red:#f58a80;--rest:#48484d;--field:#1d1d1e;
+--you:#211b12;--youl:#5c4a2e;--youc:#2b2318;--youh:#352b1e;--yout:#e2d8c9}
+header{min-height:52px;flex:none;display:flex;align-items:center;gap:12px;padding:8px 20px;border-bottom:1px solid var(--line)}
+h1{font-size:var(--l);color:var(--t1);white-space:nowrap}#bots{white-space:nowrap}
+#say{width:440px;min-height:34px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;padding:0 6px 0 8px;border:1px solid var(--fieldl);border-radius:10px;background:var(--field)}
+#say:focus-within,#write:focus-within{border-color:var(--fieldf)}#say :focus-visible,#write :focus-visible{outline:0}#say select:focus-visible,.go:focus-visible{outline:2px solid var(--focus)!important;outline-offset:0}
+#say label{display:flex;align-items:center;gap:8px;min-width:0}#say label svg{width:11px;height:11px;pointer-events:none}
+#say select{appearance:none;color:var(--t1);max-width:150px;text-overflow:ellipsis;border-radius:4px}option{background:var(--field);color:var(--t1)}
+#say textarea{flex:1;min-width:0;margin-left:6px;padding:6px 0;resize:none;line-height:20px;field-sizing:content;height:auto;max-height:120px}textarea::placeholder,input::placeholder{color:var(--t4);opacity:1}
+#about{max-width:72px;font-size:var(--s);color:var(--t4)}#about:empty{display:none}
+.oops{flex:0 0 100%;padding:0 4px 7px;font-size:var(--s);line-height:16px;color:var(--red)}.oops:empty{display:none}
+.go{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:var(--t3);flex:none}.go:hover{background:var(--goh);color:var(--t1)}.busy .go{opacity:.4}
+#sum{display:flex;align-items:center;gap:9px;white-space:nowrap;font-size:var(--l);color:var(--t1)}#sum .you{margin-left:10px;font-size:var(--m);color:var(--amber)}#sum .you:hover{text-decoration:underline;text-underline-offset:3px}
+/* How an agent is doing: a ring runs, grey it goes on by itself later, a triangle waits for him, a square stopped. The same ring stands at the total. */
+.mark{flex:none;width:11px;height:11px;border-radius:50%;border:2px solid var(--green);border-top-color:color-mix(in srgb,var(--green) 35%,transparent);transform:rotate(45deg)}.mark:is(.off,.asked,.helpers,.paused,.unclear){border:1.5px solid var(--t3)}
+.mark:is(.permission,.stopped,.problem){width:9px;height:9px;margin:0 1px;border:0;transform:none}.mark.permission{border-radius:0;background:var(--amber);clip-path:polygon(50% 0,100% 100%,0 100%)}.mark:is(.stopped,.problem){border-radius:2px;background:var(--red)}.mark.taken{background:var(--t3)}
+/* The ring of a card turns only while the one on top does: an old board or one that did not load turns nothing. */
+#sum .run:not(.off),#app:has(#sum .run:not(.off)) .ags .run{animation:turn 2.4s linear infinite}@keyframes turn{from{transform:rotate(45deg)}to{transform:rotate(405deg)}}
+@media(prefers-reduced-motion:reduce){.mark.run{animation:none!important}}
+.tools{display:flex;align-items:center;gap:4px;position:absolute;z-index:1;left:16px;bottom:14px;color:var(--t3);font-size:var(--s);line-height:16px;white-space:nowrap}
+.tool{display:flex;align-items:center;gap:6px;height:28px;padding:0 8px;border-radius:7px;color:var(--t3);font-size:var(--s);line-height:16px}.tool:hover,.tool[aria-expanded=true]{background:var(--goh);color:var(--t1)}#extra{display:contents}.more-tools{display:none}
+#find{flex:none;padding:10px 20px;border-bottom:1px solid var(--line)}#q{display:block;width:100%;max-width:520px;height:34px;padding:0 11px;border:1px solid var(--fieldl);border-radius:10px;background:var(--field);color:var(--t1)}#q:focus{border-color:var(--fieldf);outline:0}
+#ways{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin-top:10px;align-items:baseline}#ways>span{color:var(--t4);font-size:var(--s)}#ways div{display:flex;flex-wrap:wrap;gap:4px}
+#ways button{padding:2px 8px;font-size:var(--s);line-height:16px;border-radius:7px;color:var(--t2)}#ways button span{color:var(--t4);font-size:var(--s)}#ways button:hover{background:var(--goh)}#ways button[aria-pressed=true]{background:var(--gray);color:var(--t1)}
+#top{flex:none;padding:8px 20px;border-bottom:1px solid var(--line);color:var(--t3)}#top p+p{margin-top:4px}.only{display:flex;flex-wrap:wrap;gap:0 14px}.only b{color:var(--amber);font-weight:400}
+#told{flex:none;padding:8px 20px;border-bottom:1px solid var(--line)}
+.page{flex:1;display:flex;min-height:0;position:relative}
+aside{width:264px;flex:none;margin-bottom:48px;padding:16px 14px 4px 20px;overflow:auto;scrollbar-width:none}.page::before{content:"";position:absolute;left:263px;top:0;bottom:0;width:1px;background:var(--line)}
+h4{font-size:var(--s);line-height:16px;font-weight:400;color:var(--t4);margin-bottom:10px}
+.bot{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:10px;width:100%;margin-bottom:14px;border-radius:9px}.bot .ic{width:32px;height:32px;padding:7px;border-radius:9px;margin-top:2px;grid-row:1/3}.bot b{color:var(--t1)}.bot span{color:var(--t3);grid-column:2;font-size:var(--s);line-height:16px}.bot b,.bot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bot:hover b{text-decoration:underline;text-underline-offset:3px}
+.bot.red span{color:var(--red)}.bot.amber b,.bot.amber span{color:var(--amber)}.bot[aria-pressed=true]{box-shadow:0 0 0 6px var(--gray);background:var(--gray)}
+aside #goals{margin-top:22px}.aim{display:block;width:100%;margin-bottom:8px;color:var(--t2)}.aim:hover,.aim[aria-expanded=true]{color:var(--t1)}
+.plan{margin:-2px 0 14px;padding-left:12px;border-left:1px solid var(--edge);color:var(--t3)}.plan p{margin-bottom:6px}.plan small{display:block;font-size:var(--s);line-height:16px;color:var(--t4)}.links{display:grid;gap:6px;justify-items:start;font-size:var(--s)}
+#board{flex:1;min-width:0;display:flex}
+#cards{flex:1;min-width:0;display:flex;gap:10px;padding:14px 16px 16px;overflow:auto hidden;scrollbar-width:none}#cards.old{opacity:.6}
+.col{flex:1 1 0;min-width:232px;display:flex;flex-direction:column;background:var(--col);border:1px solid var(--line);border-radius:12px;position:relative}
+.head{height:40px;flex:none;display:flex;align-items:center;gap:8px;padding:0 6px 0 15px}.head h2{font-size:var(--l);color:var(--t1);white-space:nowrap}.head>b{flex:1;font-size:var(--s);font-weight:400;color:var(--t3);white-space:nowrap}
+.head .btn{height:26px;padding:0 10px;font-size:var(--m)}
+.list{flex:1;min-height:0;overflow:auto;padding:0 6px 6px;border-radius:0 0 12px 12px;scrollbar-width:none;mask:linear-gradient(#000 calc(100% - var(--fade)),#0000);animation:fade linear both;animation-timeline:scroll(self)}
+@keyframes fade{0%,98%{--fade:36px}100%{--fade:0px}}
+.card{display:flex;flex-direction:column;position:relative;padding:7px 10px 4px;margin-bottom:5px;border-radius:9px;background:var(--card);border:1px solid var(--edge)}
+.card:hover{background:var(--hover)}.card.open{border-color:var(--open)}.nm{display:block;width:100%;outline:0}button.nm::after{content:"";position:absolute;inset:0;border-radius:8px}.nm:focus-visible::after{outline:2px solid var(--focus);outline-offset:-2px}
+.nm b{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font-size:var(--l);color:var(--t1)}
+.who{display:flex;align-items:center;gap:6px;height:20px;font-size:var(--s);line-height:20px;white-space:nowrap}.who .ic{width:18px;height:18px;padding:3px;border-radius:5px}.who i{flex:none;margin-left:auto;font-size:var(--s);color:var(--t4);font-variant-numeric:tabular-nums}.who i em{color:var(--t3);margin-right:7px}.who i em.amber{color:var(--amber)}.who i em.red{color:var(--red)}
+.card>p{color:var(--t3);text-wrap:pretty}.card>p.red{color:var(--red)}.card>p.amber{color:var(--amber)}
+.card>p:not(.who,.nm){display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+/* One line for one agent, over what opens the card. */
+.ags{margin-top:1px;line-height:22px}.ags button{position:relative;z-index:1;display:flex;gap:9px;max-width:100%;padding-right:6px;border-radius:5px;color:var(--t1)}.ags button:hover .job,.ags .rest:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--t3)}
+.ags .mark{margin-top:5.5px}.ags .mark:is(.permission,.stopped,.problem){margin-top:6.5px}.ags button>span{min-width:0}.job{white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.ags em{display:block;font-size:var(--s);color:var(--t3)}.ags em.permission{color:var(--amber);font-weight:var(--b)}.ags em.stopped:not(.taken){color:var(--red);font-weight:var(--b)}.ags .rest{padding-left:20px;color:var(--t3)}
+/* How long it runs, at the right end of its line, in a width of its own; and when the task began, at the right end of the title, or under it where the column is narrow. */
+.ran,.began{flex:none;font-size:var(--m);font-weight:400;color:var(--t3);white-space:nowrap;font-variant-numeric:tabular-nums}.card .ran{min-width:56px;margin-left:auto;text-align:right}.ags li:has(>.ran){display:flex}.ags li:has(>.ran)>button{flex:1;min-width:0;padding-right:0}
+.nm:has(.began){display:flex;flex-wrap:wrap;gap:0 12px}.nm:has(.began)>b{flex:1 1 130px;min-width:0}.began{order:1;margin-left:auto;line-height:20px}
+.nocard{padding-bottom:7px;border-style:dashed}.nocard,.nocard:hover{background:none!important}.card>p.nm{font-size:var(--l);font-weight:var(--b);color:var(--t3)}
+.bar{display:flex;align-items:center;gap:3px;height:16px;margin-top:1px}.bar span{flex:none;width:44px;font-size:var(--s);line-height:16px;color:var(--t3)}.bar u{flex:1;height:2px;border-radius:2px;background:var(--rest)}.bar .on{background:var(--c)}.bar .at{background:color-mix(in srgb,var(--c) 50%,var(--rest))}
+.card>p.ok{display:flex}.ok{display:flex;align-items:center;gap:8px;color:var(--green)!important}.ok svg{width:14px;height:14px}.done .card,.found .card,.you .card{padding-bottom:7px}.card>p.unset{font-size:var(--s);line-height:16px;color:var(--t4)}
+.card .from{font-size:var(--s);line-height:16px;color:var(--t4)}.card.moved{border-color:var(--open)}
+.talking .ref{position:relative;z-index:1;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.col.you{background:var(--you);border-color:var(--youl)}.you .head h2,.you .head>b,.you .nm b{color:var(--amber)}
+.you .card{background:var(--youc);border-color:var(--youl)}.you .card:hover{background:var(--youh)}.you .card.open{border-color:var(--youo)}
+.you .card>p:not(.who,.nm){color:var(--yout)}.list>.card:last-child{margin-bottom:0}
+.more.link{display:block;margin:4px 8px 8px;font-size:var(--s);line-height:16px}.loose{padding:4px 8px 8px}.loose .card{margin-top:6px}.loose .fold{margin-bottom:8px}.aims{display:none}
+.found{flex:1 1 100%}.found .list{padding-left:max(8px,50% - 430px);padding-right:max(8px,50% - 430px)}.found .head b{flex:none;padding-right:8px}
+.pick{position:absolute;z-index:3;top:40px;right:-1px;width:min(520px,calc(200% + 10px));max-height:calc(100% - 48px);display:flex;flex-direction:column;background:var(--pick);border:1px solid var(--pickl);border-radius:12px;box-shadow:var(--shade)}
+.pick .hint{padding:10px 0 8px;font-size:var(--s);line-height:16px;color:var(--t3)}.rows{overflow:auto;padding:0 14px;scrollbar-width:none}
+.foot{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:9px 14px 10px;border-bottom:1px solid var(--pickr);border-radius:12px 12px 0 0;background:var(--pick)}.foot>span{flex:1;font-size:var(--s);line-height:16px;color:var(--t3)}.foot .why{flex:1 0 100%;font-size:var(--s);line-height:16px;color:var(--amber)}
+/* The whole page, wide */
+@media(min-width:1180px){
+.opened #cards{margin-right:520px}.opened .col{flex:none;width:max(256px,calc((100% - 30px)/4))}.opened .found{width:100%}
+.opened .nm b{white-space:normal}.opened .who em{margin-right:5px}}
+@media(min-width:1180px) and (max-width:1750px){aside{width:236px;padding-left:16px}.page::before{left:235px}#cards{padding:10px;gap:8px}#say{width:400px}.tools{left:10px;gap:0}}
+@media(min-width:1180px) and (max-width:1500px){aside,.page::before{display:none}.tools{position:static}.tool span{display:none}.aims{display:block;flex:none;width:260px;padding:14px 4px;overflow:auto}.col{flex:1 0 max(232px,calc((100% - 32px)/5))}.head{gap:6px}.head>b{padding-right:4px}}
+/* Narrower than that, and the side panel: one column, what needs him first */
+@media(max-width:1179px){
+header{min-height:0;flex-wrap:wrap;gap:0 9px;padding:0 12px 10px 16px;border:0}h1,aside,#bots,.page::before{display:none}
+#sum{order:0;height:44px;flex:1}.tools{position:static;order:0;margin-left:auto;gap:2px}.tool{padding:0 6px}.tool span{display:none}#say{order:1;width:auto;flex:1 0 calc(100% + 8px);height:auto;min-height:34px;margin:0 -2px 0 -6px;padding:0 5px 0 10px;border-radius:9px;border-color:var(--edge)}#say select{font-weight:var(--b);field-sizing:content}
+#find,#top,#told{padding-left:12px;padding-right:12px}#find{padding-top:0}#top,#told{padding-top:2px}
+#cards{flex-direction:column;overflow:hidden auto;padding:0 max(10px,50% - 430px) 96px;gap:8px}.col{flex:none;width:auto;min-width:0}.list{overflow:visible;mask:none;animation:none}.head{height:34px}.bare,.you .head>b{display:none}.you .head .btn{margin-left:auto}
+.pick{position:static;width:auto;max-height:none;border-width:1px 0 0;border-radius:0 0 12px 12px;box-shadow:none;overflow:clip}.picking .list{display:none}#cards:has(.picking){scroll-padding-top:76px}.rows{overflow:visible}
+/* The page moves here, not the rows: the count and the buttons stay at its top. */
+.foot{position:sticky;top:0;z-index:2;border-radius:0}
+.aims{display:block;flex:none;padding:8px 5px}.aims .fold{margin-bottom:8px}#note{bottom:96px}}
+/* Whose card it is stands beside its name; with more than two that need him, each is one row. */
+@media(max-width:1179px){
+.card{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}.card>*{grid-column:1/3}.card>.nm{grid-column:1/2}.card>.who{grid-area:1/2}.who i{margin-left:4px;min-width:28px;text-align:right}.who .el{max-width:32vw}.card>p:not(.who,.nm){padding-right:20px}
+.tight .card:not(:has(.ags,.from)){display:flex;flex-direction:row;gap:10px;padding:4px 10px}.tight .card:not(:has(.ags,.from)){&>.nm{flex:none;width:auto;max-width:62%}&>.nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}&>.who{display:none}&>.q{display:block;flex:1;min-width:0;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}}
+@media(min-width:481px) and (max-width:1179px){.ags button>span{display:flex;flex-wrap:wrap;gap:0 8px}.job{min-width:0}}
+@media(max-width:480px){
+header{gap:0 8px;padding:0 6px 10px 14px}#sum{gap:8px;flex:1 1 0;min-width:0}#sum>b{flex:none}#sum .you{margin-left:4px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tools{flex:none}#say{flex-basis:100%;margin:0 4px 0 -4px}.tools{gap:0}.tool{padding:0 5px}
+.more-tools{display:flex}.more-tools path{stroke-width:2.2}.tools:has([data-full][hidden]) .more-tools,#extra:not(.on){display:none}
+#extra{position:absolute;z-index:6;top:40px;right:6px;display:grid;padding:4px;border:1px solid var(--btnl);border-radius:9px;background:var(--btn);box-shadow:var(--shade)}#extra .tool{width:100%;padding:0 10px}#extra span{display:inline}
+.card{column-gap:8px}.who i{margin-left:0;min-width:0}.ags{line-height:20px}.ags .mark{margin-top:4.5px}.ags .mark:is(.permission,.stopped,.problem){margin-top:5.5px}}
+/* Back to the side panel: last at the top right, as wide as its word where there is room. */
+.shrink{position:relative;flex:none;color:var(--t2);border:1px solid var(--btnl);background:var(--btn);margin-left:4px}.shrink span{display:inline!important}
+/* Its name and keys, at once: the tip of the system comes late, and he looked for this one. */
+.shrink:is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;z-index:9;top:calc(100% + 6px);right:0;padding:5px 9px;border:1px solid var(--btnl);border-radius:7px;background:var(--btn);color:var(--t1);font-size:var(--s);line-height:16px;white-space:nowrap;box-shadow:var(--shade);pointer-events:none}
+@media(max-width:1179px){.shrink{padding:0 6px;margin-left:0}.shrink span{display:none!important}}

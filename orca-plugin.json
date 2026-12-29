@@ -1,0 +1,101 @@
+{
+  "manifestVersion": 2,
+  "id": "task-cards",
+  "name": "Task Cards",
+  "version": "0.14.0",
+  "description": "See what your Orca bots are doing, what is waiting, and what needs your answer. Open a card, look at the pictures or video, and answer on the card.",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.png",
+    "alt": "The full page: tasks in five columns, To do, In progress, Waiting, Needs you and Done"
+  },
+  "screenshots": [
+    {
+      "path": "images/question-dark.png",
+      "alt": "An opened card with a question, three answers and two pictures",
+      "caption": "A question on a card, with two pictures to choose from",
+      "theme": "dark"
+    },
+    {
+      "path": "images/question-light.png",
+      "alt": "An opened card with a question, three answers and two pictures",
+      "caption": "A question on a card, with two pictures to choose from",
+      "theme": "light"
+    },
+    {
+      "path": "images/video-dark.png",
+      "alt": "An opened card with the full text of a post and a video beside it",
+      "caption": "A post waiting for a yes, with its text and its video",
+      "theme": "dark"
+    },
+    {
+      "path": "images/video-light.png",
+      "alt": "An opened card with the full text of a post and a video beside it",
+      "caption": "A post waiting for a yes, with its text and its video",
+      "theme": "light"
+    },
+    {
+      "path": "images/narrow-panel.png",
+      "alt": "The side panel three times: the list, an opened card with a video, and the list in light colors",
+      "caption": "The side panel, in dark and light"
+    },
+    {
+      "path": "images/list-light.png",
+      "alt": "The full page with five columns, in light colors",
+      "caption": "The full page in light colors"
+    }
+  ],
+  "engines": {
+    "orca": ">=1.4.300"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "cards",
+        "title": "Task Cards",
+        "icon": "layers",
+        "entry": "panel/index.html",
+        "ui": "html"
+      }
+    ],
+    "customEditors": [
+      {
+        "id": "full",
+        "title": "Task Cards",
+        "extensions": [
+          ".taskboard"
+        ],
+        "entry": "panel/full.html"
+      }
+    ],
+    "commands": [
+      {
+        "id": "turn",
+        "title": "Expand or shrink Task Cards"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "turn",
+        "key": "Cmd+Alt+E"
+      }
+    ],
+    "events": [
+      {
+        "on": "agent.status.changed"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "workspace:write"
+    }
+  ]
+}

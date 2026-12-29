@@ -1,0 +1,18 @@
+/* Archive, on both pages. The number and the button that takes its place share one cell, so nothing moves. */
+.who i.aw{display:inline-grid;align-items:center;justify-items:end}.aw>*{grid-area:1/1}
+.aw-do{position:relative;z-index:1;opacity:0;pointer-events:none;color:var(--t3);font-size:var(--m);line-height:20px;border-radius:7px}.aw-do::before{content:"";position:absolute;inset:-4px -6px}.aw-do:hover{color:var(--t1)}
+.aw-do svg{display:block}.aw-do[data-restore]::before{inset:-4px}
+@media(hover:hover){body:not(.talking) .card:is(:hover,:has(:focus-visible)) .aw-do{opacity:1;pointer-events:auto}body:not(.talking) .card:is(:hover,:has(:focus-visible)) .aw>.ref{visibility:hidden}}
+.aw-all{display:flex;align-items:center;margin-left:auto;height:28px;padding:0 6px;border-radius:7px;font-size:var(--m);line-height:20px;color:var(--t3);white-space:nowrap}.aw-all:hover{color:var(--t1);background:var(--goh)}.aw-all svg{display:none}
+/* Clear of the strip at the right where Orca's own button floats. */
+.L .aw-all{margin-right:calc(var(--gut) - var(--side))}
+.aw-in{display:flex;align-items:center;gap:6px;height:36px;color:var(--t3);font-size:var(--m);line-height:20px}.aw-in:hover{color:var(--t1)}.aw-in svg,.aw-back svg{width:12px;height:12px}
+.L .aw-in{margin:8px var(--side) 0}.list>.aw-in{margin-left:8px}
+.away>.head{gap:0}.aw-back{display:flex;align-items:center;gap:4px;height:28px;margin:0 12px 0 -4px;padding:0 6px 0 2px;border-radius:7px;font-size:var(--m);line-height:20px;color:var(--t3)}.aw-back:hover{color:var(--t1);background:var(--goh)}
+.away>.head>b{margin-left:8px}
+.one .aw-top{display:flex;align-items:center;gap:6px;height:28px;margin:0 6px 0 auto;padding:0 8px;border-radius:7px;color:var(--dim);font-size:var(--m);line-height:20px;white-space:nowrap}.one .aw-top:hover{color:var(--hi);background:var(--nob)}.one .aw-top span{font-size:inherit;line-height:inherit}.one .aw-top svg{width:16px;height:16px}
+@container one (max-width:480px){.aw-top[data-archive] span{display:none}}
+#note:has([data-undo]){display:flex;align-items:center;gap:14px}
+/* The full page: Done is a column of its own, and may be too narrow for the words. */
+[data-place=full] .done>.head{container-type:inline-size}
+@container (max-width:250px){.aw-all span{display:none}.aw-all svg{display:block}}

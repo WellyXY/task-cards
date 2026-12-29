@@ -1,0 +1,73 @@
+/* Pictures in an opened card. The approved design; its colors are the variables of one.css. */
+.one:is(.has),#full{--s:13px}
+.has{--stick:96px;scrollbar-width:none}
+.has .o-top{margin-inline:calc(-1*var(--edge));padding-inline:var(--edge);z-index:4}
+/* The question and its answers under the top line, once the real buttons have scrolled away; also at full size. */
+.o-ask{position:absolute;top:48px;left:0;right:0;height:48px;padding:0 var(--edge) 8px;background:var(--o-bg);border-bottom:1px solid var(--thin);display:flex;align-items:center;gap:16px}
+.o-top .o-ask .o-say,#full .o-say{margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--l);line-height:22px;font-weight:var(--b);color:var(--hi)}.o-ask .o-acts{margin:0;flex-wrap:nowrap;flex:none}.o-ask .o-acts>button{flex:none;white-space:nowrap}
+.o-ask[data-fit] small,.o-ask:not([data-fit=one],.up) .to-up,.o-ask[data-fit=one] .o-acts:not(.to-up){display:none}
+.has .o-ground,.has .o-win{overflow:clip}.has .o-win::after{z-index:3}
+.has .o-bar{position:sticky;top:48px;z-index:2;border-bottom:1px solid var(--thin)}.has.stuck .o-bar{top:var(--stick)}.has.shots .o-bar{padding-block:0;height:34px}
+.sh-turn{display:flex;align-items:center;gap:4px}.sh-turn span{min-width:104px;text-align:center;font-variant-numeric:tabular-nums}.sh-turn button{width:28px;height:28px;display:grid;place-items:center;border-radius:7px}.sh-turn button:hover{color:var(--hi);background:var(--nob)}
+.sh-swap{position:absolute;right:6px;top:3px;height:28px;padding:0 8px;border-radius:7px}.sh-swap:hover{color:var(--hi);background:var(--nob)}
+.sh-body{display:grid;grid-template-columns:minmax(0,1fr)}
+.sh-main{min-width:0;display:flex;flex-direction:column;align-items:center}
+.sh-pic{display:block;max-width:100%;cursor:zoom-in}.sh-pic img{display:block;max-width:100%;height:auto}.sh-pic:focus-visible{outline-offset:-2px;border-radius:0}.sh-main .sh-pic{box-shadow:0 0 0 1px var(--thin)}
+.sh-size{padding:9px 14px;color:var(--dim);line-height:20px}.sh-size button{color:var(--hi);text-decoration:underline;text-decoration-color:var(--off);text-underline-offset:3px}
+.sh-none{align-self:stretch;min-height:240px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;color:var(--hi)}.sh-none .o-acts{margin:0}
+.sh-wait{position:relative;max-width:100%;color:var(--dim)}.sh-wait .sh-hold{display:block;width:auto;height:auto;max-width:100%}.sh-wait span{position:absolute;inset:0;padding-top:min(120px,40%);text-align:center;animation:sh-late .01s .25s both}@keyframes sh-late{from{opacity:0}to{opacity:1}}
+/* Which one: small whole pictures with their number and the bot's own words for it. */
+.sh-pick{border-bottom:1px solid var(--thin);min-width:0}.sh-pick>div{display:flex;gap:4px;padding:8px;overflow:auto hidden;scrollbar-width:none}
+.sh-pick button{flex:1 0 96px;max-width:200px;padding:6px;border-radius:8px;color:var(--dim);line-height:18px;display:flex;flex-direction:column;gap:6px}.sh-pick button:hover{color:var(--hi)}.sh-pick button:focus-visible{outline-offset:-2px}
+.sh-pick [aria-current]{background:var(--nob);color:var(--hi)}
+.sh-pick .th{height:72px;display:flex;align-items:center;flex:none}.sh-pick img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;border-radius:3px;box-shadow:0 0 0 1px var(--thin)}
+.sh-pick .th i{width:32px;height:72px;border-radius:3px;border:1px dashed var(--off);display:grid;place-items:center}
+.sh-pick .w{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.sh-pick .w b,.sh-row figcaption b{color:var(--hi);margin-right:5px;font-weight:var(--b);font-variant-numeric:tabular-nums}
+.one.flat{--inset:12px}
+/* In a row, under the text for the public. */
+.sh-with{margin-top:22px;padding-top:18px;border-top:1px solid var(--thin)}
+.sh-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px;margin-top:12px}.sh-row figure{min-width:0}.sh-row .w3{grid-column:1/-1}
+.sh-row .sh-pic{width:fit-content;border-radius:8px;overflow:clip;box-shadow:0 0 0 1px var(--thin)}.sh-row .sh-pic img,.sh-row .sh-hold{max-height:var(--high,360px);width:auto}
+.sh-row figcaption{margin-top:8px;color:var(--dim);line-height:18px}.sh-row .sh-size{padding:2px 0 0;line-height:18px}
+.sh-gone{display:grid;place-items:center;text-align:center;min-height:96px;padding:12px;border:1px dashed var(--off);border-radius:8px;color:var(--dim)}
+.sh-lost{margin-top:8px;color:var(--o-amber);overflow-wrap:anywhere}.sh-lost button{color:inherit;text-decoration:underline;text-underline-offset:3px}
+/* Many at once, all of a line at one height, so that the same place in each option can be compared. */
+.sh-all{padding:14px 12px 16px;min-width:0}.sh-with .sh-all{padding:12px 0 0}.sh-all section+section{margin-top:18px;padding-top:14px;border-top:1px solid var(--thin)}.sh-all .s+section{margin-top:12px}
+.sh-all h3{margin:0 0 10px;overflow-wrap:anywhere}.sh-line{display:flex;gap:12px 8px;align-items:flex-start}.sh-line+.sh-line{margin-top:14px}
+.sh-line figure{flex:0 1 auto;min-width:0}.sh-line .sh-pic{border-radius:6px;overflow:clip;box-shadow:0 0 0 1px var(--thin)}/* `--tall` is set by see.mjs, so that three fill the width. */
+.sh-line img,.sh-line .sh-gone{width:auto;height:var(--tall,min(36cqw,280px));max-width:100%}
+.sh-line .sh-gone{aspect-ratio:.72;min-height:0;padding:8px;border-radius:6px}
+.sh-line figcaption{margin:6px -6px 0 0;color:var(--dim);font-size:var(--s);line-height:16px;overflow-wrap:anywhere}.sh-line figcaption b{color:var(--hi);margin-right:5px;font-weight:var(--b);font-variant-numeric:tabular-nums}
+/* A video: its cover, a sign to play it, and how long it is. Beside its words when it stands upright and there is room, else over them. */
+.sh-film{min-width:0;display:flex;flex-direction:column;align-items:center}.sh-film>div{position:relative;max-width:100%;border-radius:8px;overflow:clip;background:#000;box-shadow:0 0 0 1px var(--thin)}
+.sh-film .sh-hold{display:block;width:auto;height:auto;max-width:100%;max-height:var(--film,400px);background:var(--nob)}.sh-film :is(video,img:not(.sh-hold)){position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.sh-play{position:absolute;inset:0;display:grid;place-items:center;border-radius:8px;color:#fff}.sh-play i{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.62);box-shadow:0 0 0 1px rgba(255,255,255,.28)}.sh-play:hover i{background:rgba(0,0,0,.82)}.one .sh-play svg,#full .sh-play svg{width:22px;height:22px;fill:currentColor;stroke:none}
+.sh-play span{position:absolute;right:8px;bottom:8px;padding:0 6px;border-radius:5px;background:rgba(0,0,0,.7);font-size:var(--s);line-height:18px;font-variant-numeric:tabular-nums}.sh-play:focus-visible{outline-offset:-3px}
+.sh-say{position:absolute;inset:auto 0 0;padding:8px 10px;background:rgba(0,0,0,.78);color:#fff;font-size:var(--s);line-height:18px;text-align:center}.sh-film.bad img:not(.sh-hold){opacity:.45}
+.sh-film figcaption{margin-top:8px;color:var(--dim);line-height:18px;overflow-wrap:anywhere}.sh-film figcaption b{color:var(--hi);margin-right:5px;font-weight:var(--b)}
+.sh-films{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 12px;min-width:0}.sh-films+.sh-line{margin-top:14px}.sh-main .sh-films{padding:16px}
+.sh-two{display:flex;flex-direction:column;gap:20px}.sh-words{min-width:0;overflow-wrap:anywhere;white-space:pre-line}.sh-words>div+div{margin-top:12px}.film .sh-two{padding:var(--pad)}.sh-words.under{padding:16px;border-top:1px solid var(--thin)}
+@container one (min-width:620px){.sh-two:not(.more):has(.tall:not(.on)){flex-direction:row-reverse;align-items:flex-start;gap:28px;--film:340px}.sh-two:not(.more):has(.tall:not(.on))>.sh-films{flex:0 0 auto;max-width:46%}.sh-two:not(.more):has(.tall:not(.on))>.sh-words{flex:1}}
+@container one (max-width:520px){.one{--film:240px}.film .sh-two{padding:12px}.sh-two{gap:14px}}
+/* Once he pressed play it is as wide as the text, no higher than what he sees of the card, and it stays so. */
+.sh-film.on{flex:0 0 100%;--film:max(200px,100vh - 200px);scroll-margin-block:104px 16px}
+.f-in .sh-films{margin:auto;padding:16px;--film:calc(100vh - 160px)}
+/* Full size, over the whole panel. */
+#full{position:absolute;inset:0;z-index:10;background:var(--o-bg);color:var(--tx);line-height:21px;display:flex;flex-direction:column;--edge:24px}#full svg:not(.sh-hold){width:14px;height:14px;display:block}
+.f-top{flex:none;height:48px;display:flex;align-items:center;gap:12px;padding:0 16px 0 24px;color:var(--dim)}
+.f-top p{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.f-top p b{color:var(--hi);margin-right:8px;font-weight:var(--b);font-variant-numeric:tabular-nums}.f-top .x{height:32px;padding:0 8px;display:flex;align-items:center;gap:6px;border-radius:8px;color:var(--hi)}.f-top .x:hover{background:var(--nob)}
+#full .o-ask{position:static;flex:none}
+.f-in{flex:1;min-height:0;overflow:auto;outline:0;scrollbar-width:thin;scrollbar-color:var(--off) transparent;display:flex}.f-in:focus-visible{outline:0}.f-in>div{margin:0 auto}.f-in>div:not(.sh-none,.sh-wait){padding-bottom:96px}.f-in img{display:block;max-width:none}
+@container one (min-width:700px){
+.side .sh-body{grid-template-columns:minmax(0,1fr) minmax(196px,218px)}.side .sh-main{padding:16px}
+.side .sh-pick{order:2;border:0;border-left:1px solid var(--thin);padding:12px}
+.side .sh-pick>div{position:sticky;top:94px;display:flex;flex-direction:column;padding:0;max-height:max(240px,100vh - 400px);overflow:hidden auto}.stuck.side .sh-pick>div{top:calc(var(--stick) + 46px)}
+.side .sh-pick button{flex:none;max-width:none;flex-direction:row;align-items:center;gap:12px;padding:8px}.side .sh-pick .th{height:104px;width:42px}.side .sh-pick .th i{width:42px;height:104px}
+.solo.side .sh-body{grid-template-columns:minmax(0,1fr)}}
+@container one (max-width:699.9px){.one.has{--inset:12px}}
+@container one (max-width:520px){
+.one.has{--inset:8px;--stick:128px}.shots .o-ground{margin-inline:-16px;border-radius:0}.has.public .o-top{height:48px}
+.o-ask{height:80px;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;padding-bottom:8px}.o-top .o-ask .o-say,#full .o-say{flex:none}
+#full{--edge:16px}.f-top{padding:0 8px 0 16px;gap:4px}.sh-row{--high:252px}}
+@media(min-width:1180px){#detail.wide{width:760px}.opened.wider #cards{margin-right:760px}#detail.big{position:fixed;z-index:30;left:0;width:100%;border:0}}
+@container one (max-width:300px){.shots .o-bar{justify-content:flex-start;padding-inline:6px}.shots .o-bar::before{display:none}.sh-turn{gap:0}.sh-turn span{min-width:0}}

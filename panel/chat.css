@@ -1,0 +1,59 @@
+/* The chat with a bot, the line that stands for it while it is closed, and the message box at its foot. The approved design: its colors and sizes are the variables here. */
+.room,#say,#write,.told,.msgs{--x-bg:#fff;--x-me:#ededf0;--x-field:#f6f6f7;--x-code:#f4f4f6;--x-ink:#ececef;--x-hi:#18181a;--x-tx:#36363a;--x-dim:#66656d;--x-line:#e3e3e7;--x-edge:#d2d2d8;--x-focus:#85848c;--x-btn:#ececef;--x-btnh:#e0e0e4;--x-go:#1f1f21;--x-got:#fff;--x-amber:#8a4f00;--x-green:#1c6f3e;--x-red:#b3261e;--x-ul:#95949c}
+.dark :is(.room,#say,#write,.told,.msgs){--x-bg:#1a1a1b;--x-me:#2b2b2f;--x-field:#242427;--x-code:#242427;--x-ink:#29292d;--x-hi:#f0f0f1;--x-tx:#cfcfd2;--x-dim:#a3a3a8;--x-line:#303033;--x-edge:#38383c;--x-focus:#77777f;--x-btn:#2c2c30;--x-btnh:#37373c;--x-go:#ececed;--x-got:#18181a;--x-amber:#ebb679;--x-green:#78c493;--x-red:#f58a80;--x-ul:#77777f}
+
+.room{display:flex;flex-direction:column;min-height:0;background:var(--x-bg);color:var(--x-tx);line-height:22px;container:room/inline-size;animation:up .16s ease-out}@keyframes up{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){.room,.room .ring,.told .ring{animation:none!important}}
+#own{flex:1 1 0}.chat-card #info>*{display:none}
+#list{position:fixed;z-index:6;top:0;right:0;bottom:0;width:100%;padding-bottom:calc(var(--box,86px) + 16px)}
+.room .s,.msgs .s{font-size:var(--s);line-height:18px;color:var(--x-dim)}.room b{color:var(--x-hi)}
+.room>header{flex:none;min-height:48px;height:48px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:0 16px 0 24px;border-bottom:1px solid var(--x-line)}
+.room h2{font-size:var(--l);line-height:22px;color:var(--x-hi);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.room .o-mark,.msgs .o-mark{width:20px;height:20px}
+.shut{margin-left:auto;flex:none;height:32px;padding:0 8px;display:flex;align-items:center;gap:6px;border-radius:8px;color:var(--x-dim)}.shut:hover{color:var(--x-hi);background:var(--x-btn)}.shut svg{width:12px;height:12px}.newer{margin-left:auto;font-size:var(--s);color:var(--x-hi);white-space:nowrap}.newer+.shut{margin-left:4px}
+.log{flex:1;min-height:0;overflow:hidden auto;scrollbar-gutter:stable;outline-offset:-2px}.talk{max-width:700px;margin:0 auto;padding:20px 24px 24px}
+.day{text-align:center}.day:not(:first-child){margin-top:32px}
+
+/* His words */
+.msg.me{display:flex;flex-direction:column;align-items:flex-end;margin-top:32px}.day+.msg.me{margin-top:12px}.msgs .msg.me:first-child{margin-top:4px}
+.say{max-width:min(440px,84%);background:var(--x-me);color:var(--x-hi);border-radius:12px;padding:7px 12px;white-space:pre-wrap;line-height:22px}
+.pic{display:grid;place-items:center;max-width:min(280px,84%);min-width:64px;min-height:48px;border-radius:10px;overflow:hidden;border:1px solid var(--x-edge);color:var(--x-dim);font-size:var(--s)}.pic img{display:block;max-width:100%;max-height:200px}.pic+.pic,.pic+.say{margin-top:6px}
+.msg.me>.s:not(.st){margin-bottom:5px;max-width:84%}.st{margin-top:5px;max-width:84%;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center}.st svg{width:12px;height:12px}.st .red{color:var(--x-red)}.st .amber{color:var(--x-amber)}.st .green{color:var(--x-green)}
+.wrong{margin-top:24px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;color:var(--x-hi);text-align:right}.wrong svg{width:13px;height:13px;margin-top:5px;color:var(--x-red)}.wrong>div{max-width:84%}.wrong .btn{height:30px;border:0;border-radius:8px;background:var(--x-btn);color:var(--x-hi);font-size:var(--m)}.wrong .btn:hover{background:var(--x-btnh)}.wrong.s{margin-top:12px}.wrong .amber{color:var(--x-amber)}
+/* The answer */
+.msg.its{margin-top:20px;max-width:600px}.by{display:flex;align-items:center;gap:8px;margin-bottom:6px;color:var(--x-dim)}.msgs .by b{color:var(--x-hi)}
+.ring{flex:none;width:11px;height:11px;border-radius:50%;border:2px solid var(--x-green);border-top-color:transparent;animation:spin 2.4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.md{color:var(--x-tx);line-height:22px;overflow-wrap:anywhere}.md p,.md li,.md td{text-wrap:pretty}.md>*+*{margin-top:10px}
+.md h3,.md h4{font-weight:var(--b);color:var(--x-hi);font-size:var(--l);line-height:22px;margin-bottom:0}.md h4{font-size:var(--m)}.md>*+:is(h3,h4){margin-top:20px}.md>:is(h3,h4)+*{margin-top:4px}
+.md .plain{white-space:pre-wrap}.md b{color:var(--x-hi)}.md em{font-style:normal}.md hr{border:0;border-top:1px solid var(--x-line);margin:18px 0}.md blockquote{padding-left:12px;border-left:2px solid var(--x-edge)}.md blockquote>*+*{margin-top:8px}
+.md ul,.md ol{padding-left:20px;list-style:disc}.md ol{list-style:decimal}.md li+li,.md li>:is(ul,ol,p,pre,.sheet){margin-top:4px}.md li::marker{color:var(--x-dim);font-variant-numeric:tabular-nums}
+.md .box{list-style:none;position:relative}.md .box>svg{position:absolute;left:-20px;top:4px;width:14px;height:14px;color:var(--x-dim)}
+.md code{font:inherit;background:var(--x-ink);border-radius:4px;padding:1px 5px}.md pre{background:var(--x-code);border-radius:8px;padding:10px 12px;white-space:pre-wrap}.md pre code{padding:0;background:none;font:400 12px/20px ui-monospace,"SF Mono",Menlo,"PingFang TC",monospace}
+.room .link,.msgs .link{display:inline;cursor:pointer;color:var(--x-hi);text-align:left;text-decoration-color:var(--x-ul)}:is(.room,.msgs) .link:hover{text-decoration-color:currentColor}.md .link svg{display:inline-block;width:10px;height:10px;stroke-width:1.3;margin-left:3px;color:var(--x-dim);vertical-align:-.5px}.need{font-size:var(--s);color:var(--x-amber);white-space:nowrap}
+.sheet{container:sheet/inline-size}.md>*+.sheet,.md>.sheet+*{margin-top:14px}.md table{width:100%;border-collapse:collapse}.md th{font-size:var(--s);line-height:18px;font-weight:400;color:var(--x-dim);text-align:left;padding:0 16px 6px 0;vertical-align:bottom}
+.md td{padding:8px 16px 8px 0;vertical-align:top;border-top:1px solid var(--x-line)}.md :is(th,td):last-child{padding-right:0}.md td:first-child{color:var(--x-hi)}.md tr:last-child td{padding-bottom:0}.t2 th:first-child{width:34%}.md .right{text-align:right}.md .center{text-align:center}
+/* Less than 130 for a column: every row becomes a small block. */
+@container sheet (max-width:259.9px){.t2 thead{display:none}.t2 :is(table,tbody,tr){display:block}.t2 tr{border-top:1px solid var(--x-line);padding:9px 0}.t2 tr:last-child{padding-bottom:0}.t2 tr>td{display:grid;grid-template-columns:76px 1fr;gap:12px;border:0;padding:0;text-align:left}.t2 td::before{content:attr(data-h);font-size:var(--s);color:var(--x-dim)}.t2 td:first-child{display:block;font-weight:var(--b)}.t2 td:first-child::before{display:none}}
+@container sheet (max-width:389.9px){.t3 thead{display:none}.t3 :is(table,tbody,tr){display:block}.t3 tr{border-top:1px solid var(--x-line);padding:9px 0}.t3 tr:last-child{padding-bottom:0}.t3 tr>td{display:grid;grid-template-columns:76px 1fr;gap:12px;border:0;padding:0;text-align:left}.t3 td::before{content:attr(data-h);font-size:var(--s);color:var(--x-dim)}.t3 td:first-child{display:block;font-weight:var(--b)}.t3 td:first-child::before{display:none}}
+@container sheet (max-width:519.9px){.t4 thead{display:none}.t4 :is(table,tbody,tr){display:block}.t4 tr{border-top:1px solid var(--x-line);padding:9px 0}.t4 tr:last-child{padding-bottom:0}.t4 tr>td{display:grid;grid-template-columns:76px 1fr;gap:12px;border:0;padding:0;text-align:left}.t4 td::before{content:attr(data-h);font-size:var(--s);color:var(--x-dim)}.t4 td:first-child{display:block;font-weight:var(--b)}.t4 td:first-child::before{display:none}}
+@container sheet (max-width:649.9px){.t5 thead{display:none}.t5 :is(table,tbody,tr){display:block}.t5 tr{border-top:1px solid var(--x-line);padding:9px 0}.t5 tr:last-child{padding-bottom:0}.t5 tr>td{display:grid;grid-template-columns:76px 1fr;gap:12px;border:0;padding:0;text-align:left}.t5 td::before{content:attr(data-h);font-size:var(--s);color:var(--x-dim)}.t5 td:first-child{display:block;font-weight:var(--b)}.t5 td:first-child::before{display:none}}
+.t6 thead{display:none}.t6 :is(table,tbody,tr){display:block}.t6 tr{border-top:1px solid var(--x-line);padding:9px 0}.t6 tr:last-child{padding-bottom:0}.t6 tr>td{display:grid;grid-template-columns:76px 1fr;gap:12px;border:0;padding:0;text-align:left}.t6 td::before{content:attr(data-h);font-size:var(--s);color:var(--x-dim)}.t6 td:first-child{display:block;font-weight:var(--b)}.t6 td:first-child::before{display:none}
+
+/* The box: where it always was, and at the foot of the chat while that is open */
+.pics{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 3px}.pics>span{position:relative}.pics img{display:block;height:64px;min-width:48px;max-width:128px;object-fit:cover;border-radius:8px;border:1px solid var(--x-edge)}.pics button{position:absolute;right:-8px;top:-8px;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--x-btn);color:var(--x-hi);box-shadow:0 0 0 2px var(--x-field)}.pics button:hover{background:var(--x-btnh)}.pics svg{width:12px;height:12px}
+.chat-list #say,.chat-card #write{display:block;min-height:0;margin:8px auto;width:calc(100% - 16px);max-width:684px;padding:0;border:0;border-radius:10px;background:var(--x-field);box-shadow:0 0 0 1px var(--x-edge)}:is(.chat-list #say,.chat-card #write):focus-within{box-shadow:0 0 0 1px var(--x-focus)}
+.chat-card #write{position:relative}.chat-list #say{position:fixed;z-index:7;left:0;right:0;bottom:0}.chat-list #say label{display:none}
+/* The card his words go to, once he has named it. */
+.chat-list #say:has(#about:not(:empty)){padding-bottom:26px}.chat-list #say:has(#about:not(:empty)) textarea{min-height:58px;max-height:168px;padding-bottom:4px}.chat-list #about{position:absolute;left:16px;bottom:7px;max-width:calc(100% - 90px);line-height:18px;color:var(--x-dim)}.chat-list #about:not(:empty)::before{content:"About "}
+:is(.chat-list #say,.chat-card #write) textarea{display:block;width:100%;height:auto;min-height:84px;max-height:194px;margin:0;padding:9px 60px 9px 16px;line-height:22px;color:var(--x-hi);field-sizing:content;scrollbar-width:none}
+:is(.chat-list #say,.chat-card #write) .pics{padding:12px 60px 3px 16px}
+:is(.chat-list #say,.chat-card #write) .go{position:absolute;right:20px;bottom:6px;width:28px;height:28px;margin:0;border-radius:8px;color:var(--x-dim)}:is(.chat-list #say,.chat-card #write).ready .go{background:var(--x-go);color:var(--x-got)}
+/* The chat itself says what went wrong; for a screen reader the word stays with the box. */
+:is(.chat-list #say,.chat-card #write) .oops{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+
+/* While it is closed */
+#told{padding:0 12px 8px;border:0}.told{display:flex;align-items:center;gap:8px;width:100%;height:34px;min-width:0;padding:0 10px;border-radius:9px;background:var(--x-field);color:var(--x-dim);text-align:left;font-size:var(--m);line-height:20px}.told:hover{background:var(--x-btn)}.told b{color:var(--x-hi);white-space:nowrap;flex:none}.told>svg{width:18px;height:18px}.told.said>span{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--x-dim)}.told>svg:last-child{width:12px;height:12px;margin-left:auto}.told.bad>svg:first-child{width:14px;height:14px;color:var(--x-red)}.one>.told{margin:0 0 14px}
+.msgs .msg:last-child{margin-bottom:12px}
+@container room (max-width:520px){.room>header{padding:0 8px 0 16px}.talk{padding:20px 16px 24px}}
+@media(max-width:520px){.room>header{padding:0 8px 0 16px}}
+@media(min-width:1180px){#told{padding:8px 20px}#list{width:520px;border-left:1px solid var(--onel)}.chat-list #say{left:auto;right:8px;width:504px;margin-inline:0}.chat-list #cards{margin-right:520px}}
