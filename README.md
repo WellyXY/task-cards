@@ -166,6 +166,10 @@ Five rules:
 4. Write `Risk: None` only when it is true. "Approve all" ticks a suggested answer only on such a card.
 5. Leave the card alone while a question is open, because a change makes it a new question. Only `Still to do`, `Waiting for`, `Result`, `Open elsewhere`, `Output` and `Handed to` may change. On a card with `Risk: Public`, a changed `Output` link also makes it a new question.
 
+## Contributing
+
+Pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to try your change in Orca and send it.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
