@@ -141,7 +141,7 @@ const BY = { owner: 'You set it', guess: 'A guess by the bot', bot: 'Set by the 
 const about = (t, m, s, shown) => {
   const level = t.priorityBy === 'none' ? '' : t.priority, goal = toward(t, m)
   const rows = [['Risk', t.risk ? t.risk.map(r => RISK[r] ?? e(r)).join(', ') || 'None' : 'Not stated'],
-    ['Priority', closed(t) || !level ? '' : `<select data-level="${t.n}" data-is="${level}" aria-label="Priority" title="${BY[t.byOwner ? 'owner' : t.priorityBy]}">${PRIORITIES.map(p => `<option value="${p}">${LEVELS[p]}</option>`).join('')}${t.priorityBy === 'owner' ? '<option value="bot">Let the bot decide</option>' : ''}</select>`],
+    ['Priority', closed(t) ? '' : `<select data-level="${t.n}" data-is="${level}" aria-label="Priority" title="${BY[t.byOwner ? 'owner' : t.priorityBy] ?? 'No priority yet'}">${level ? '' : '<option value="" disabled selected>Not set</option>'}${PRIORITIES.map(p => `<option value="${p}">${LEVELS[p]}</option>`).join('')}${t.priorityBy === 'owner' ? '<option value="bot">Let the bot decide</option>' : ''}</select>`],
     ['Stage', closed(t) ? '' : t.stage ? e(STEPS[t.stage] ?? t.stage) : 'Not recorded'],
     ['Now', t.now && shown ? `${hl(plain(t.now), s.q)}${t.nowAt ? ` <span class="s">${stamp(t.nowAt)}</span>` : ''}` : ''],
     ['Waiting for', hl(plain(t.waitingFor), s.q)], ['Next', hl(plain(t.next), s.q)], ['Biggest gap', hl(plain(t.worst), s.q)], ['How it ended', hl(plain(t.closeNote), s.q)], ['Came out', e(m.goals?.tasks[t.n]?.outcome)],

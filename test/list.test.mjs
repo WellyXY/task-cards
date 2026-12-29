@@ -68,3 +68,12 @@ test('what an old list shows can still be opened after a read failed', async () 
 })
 
 test('a wait note that begins with a mark is not an empty place', () => says({ items: [item(1, 'waiting', { wait: '；the seeds arrive' })] }, /the seeds arrive/))
+
+test('a card without a priority can be given one', async () => {
+  const of = card => shows(world({ items: [item(1, 'planned', card && { card })] }), { open: 1, folds: { det: true } })
+  const none = (await of()).detail, set = (await of(['Priority: Low'])).detail
+  assert.match(none, /<select data-level="1" data-is=""[^>]*><option value="" disabled selected>Not set/)
+  assert.doesNotMatch(none, /Let the bot decide/)
+  assert.match(set, /data-is="低"/)
+  assert.doesNotMatch(set, />Not set</)
+})
