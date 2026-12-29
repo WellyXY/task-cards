@@ -69,23 +69,26 @@ svg.v{width:10px;height:10px;stroke-width:1.5;color:var(--t3)}[aria-expanded=tru
 
 .picking>.head{position:static}.picking>.list{display:none}
 
-/* 2. In progress: tiles, two side by side where the section itself has room for two (at the left of a wide panel it has not) */
-.do.col{margin:0 var(--side) 16px;container:do/inline-size}.do>.head{background:var(--page)}.do>.list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}@container do (min-width:568px){.do>.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.do .card{display:flex;flex-direction:column;align-items:flex-start;padding:10px 12px;border-radius:var(--r);background:var(--tile);box-shadow:inset 0 0 0 1px var(--line)}.do .card:is(:hover,.open):not(.nocard){background:var(--tileh)}
-.do .nm{max-width:100%;font-size:13px;line-height:20px;font-weight:var(--b)}.do .card>:is(.ags,.says,.from){margin-top:2px;max-width:100%}.do .ags{width:100%;color:var(--t1)}.do .says{color:var(--t3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 2. In progress, and Waiting in the same cards: tiles, two side by side where the section itself has room for two (at the left of a wide panel it has not) */
+:is(.do,.wait).col{margin:0 var(--side) 16px;container:do rows/inline-size}:is(.do,.wait)>.head{background:var(--page)}:is(.do,.wait)>.list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}@container do (min-width:568px){:is(.do,.wait)>.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:is(.do,.wait) .card{display:flex;flex-direction:column;align-items:flex-start;padding:10px 12px;border-radius:var(--r);background:var(--tile);box-shadow:inset 0 0 0 1px var(--line)}:is(.do,.wait) .card:is(:hover,.open):not(.nocard){background:var(--tileh)}
+:is(.do,.wait) .nm{max-width:100%;font-size:13px;line-height:20px;font-weight:var(--b)}:is(.do,.wait) .card>:is(.ags,.says,.from){margin-top:2px;max-width:100%}:is(.do,.wait) .ags{width:100%;color:var(--t1)}:is(.do,.wait) .says{color:var(--t3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* Where the title would get a narrow strip, the time goes under it. */
-.do .nm:has(.began){display:flex;flex-wrap:wrap;gap:0 12px;width:100%;max-width:none}.do .nm:has(.began)>b{flex:1 1 170px;min-width:0}
-.do .who{order:9;width:100%;margin-top:auto;padding-top:6px}
+:is(.do,.wait) .nm:has(.began){display:flex;flex-wrap:wrap;gap:0 12px;width:100%;max-width:none}:is(.do,.wait) .nm:has(.began)>b{flex:1 1 170px;min-width:0}
+:is(.do,.wait) .who{order:9;width:100%;margin-top:auto;padding-top:6px}
+.wait.col{margin-bottom:0}.wait .card>p{margin-top:2px}:is(.do,.wait) .last{margin-top:auto;padding-top:6px}
+/* Beside In progress, which is one card wide there, Waiting is one card wide too. */
+@container board (min-width:1100px) and (max-width:1621px){.wait>.list{grid-template-columns:minmax(0,1fr)}}
 
-/* 3. Waiting, and after it what has not begun and what is over: on the same ground, one row for each card, lit from side to side as a row of Orca's */
+/* 3. What has not begun and what is over: on the same ground, one row for each card, lit from side to side as a row of Orca's */
 .low{flex:1 0 auto;min-width:0;padding-bottom:104px}.left:last-child{padding-bottom:104px}.low>.col+.col{margin-top:16px}
 .low .head,.found .head{padding:0 var(--side);background:var(--page)}
-.low .card,.hit{--stop:calc(var(--gut) - var(--side) + 8px);display:grid;grid-template-columns:200px minmax(0,1fr) 152px;column-gap:16px;margin:0 calc(var(--side) - 8px);padding:7px 8px;border-radius:var(--r6)}.low .card:is(:hover,.open),.hit:hover{background:var(--goh)}
-.low .card+.card::before,.hit+.hit::before{content:"";position:absolute;left:8px;right:8px;top:0;border-top:1px solid var(--line)}
-.low .nm{grid-area:1/1;font-size:13px;line-height:20px;font-weight:var(--b)}.low .nm b{color:color-mix(in srgb,var(--t1),var(--t2))}
-.low .says{grid-area:1/2;font-size:var(--s);color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.low .from{grid-area:2/1/auto/-1}
-.low .who{grid-area:1/3;align-self:start;gap:6px}.low .who i{margin-left:auto}.low .who .ic{--c:var(--t3);width:16px;height:16px;padding:1px;background:none}
-.loose{padding:12px 0 0}.loose>.fold,.loose>h4,.loose>.past{margin:0 var(--side)}.loose>.past{margin-top:8px}.aims{padding:20px var(--side) 0}.aims .fold{margin-bottom:8px}.L h4{margin-bottom:10px;font-size:var(--m);line-height:20px;font-weight:400;color:var(--t4)}
+.low :where(.col:not(.wait)) .card,.hit{--stop:calc(var(--gut) - var(--side) + 8px);display:grid;grid-template-columns:200px minmax(0,1fr) 152px;column-gap:16px;margin:0 calc(var(--side) - 8px);padding:7px 8px;border-radius:var(--r6)}.low :where(.col:not(.wait)) .card:is(:hover,.open),.hit:hover{background:var(--goh)}
+.low :where(.col:not(.wait)) .card+.card::before,.hit+.hit::before{content:"";position:absolute;left:8px;right:8px;top:0;border-top:1px solid var(--line)}
+.low :where(.col:not(.wait)) .nm{grid-area:1/1;font-size:13px;line-height:20px;font-weight:var(--b)}.low :where(.col:not(.wait)) .nm b{color:color-mix(in srgb,var(--t1),var(--t2))}
+.low :where(.col:not(.wait)) .says{grid-area:1/2;font-size:var(--s);color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.low :where(.col:not(.wait)) .from{grid-area:2/1/auto/-1}
+.low :where(.col:not(.wait)) .who{grid-area:1/3;align-self:start;gap:6px}.low :where(.col:not(.wait)) .who i{margin-left:auto}.low :where(.col:not(.wait)) .who .ic{--c:var(--t3);width:16px;height:16px;padding:1px;background:none}
+.wait.col>.head{padding:0}.loose{padding:12px 0 0}.loose>.fold,.loose>h4,.loose>.past{margin:0 var(--side)}.loose>.past{margin-top:8px}.aims{padding:20px var(--side) 0}.aims .fold{margin-bottom:8px}.L h4{margin-bottom:10px;font-size:var(--m);line-height:20px;font-weight:400;color:var(--t4)}
 .aim{display:block;width:100%;margin-bottom:8px;color:var(--t2)}.aim:hover,.aim[aria-expanded=true]{color:var(--t1)}
 .plan{margin:-2px 0 14px;padding-left:12px;border-left:1px solid var(--edge);color:var(--t3)}.plan p{margin-bottom:6px}.plan small{display:block;color:var(--t4)}.links{display:grid;gap:6px;justify-items:start}
 
@@ -106,11 +109,11 @@ svg.v{width:10px;height:10px;stroke-width:1.5;color:var(--t3)}[aria-expanded=tru
 @container board (max-width:599.9px){
 /* The bot goes under what was found: beside it a long name leaves the title no room. */
 .hit{grid-template-columns:minmax(0,1fr)}.hit .who{grid-area:auto}.hit>p:not(.who){padding-right:0}
-.low .card{grid-template-columns:minmax(0,1fr) auto;column-gap:8px}.low .says{grid-area:2/1;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.low .who{grid-area:1/2}.low .who :is(.ic,.el){display:none}.low .from{grid-area:3/1/auto/-1}}
+.low :where(.col:not(.wait)) .card{grid-template-columns:minmax(0,1fr) auto;column-gap:8px}.low :where(.col:not(.wait)) .says{grid-area:2/1;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.low :where(.col:not(.wait)) .who{grid-area:1/2}.low :where(.col:not(.wait)) .who :is(.ic,.el){display:none}.low :where(.col:not(.wait)) .from{grid-area:3/1/auto/-1}}
 /* What goes on at the left, all that waits at the right */
 @container board (min-width:1100px){
 #cards{display:grid;grid-template-columns:38% minmax(0,1fr);align-items:stretch}.low:first-child,.found{grid-column:1/-1}
-.low{border-left:1px solid var(--line)}.low .card{grid-template-columns:minmax(200px,24%) minmax(0,1fr) 168px}}
+.low{border-left:1px solid var(--line)}.low :where(.col:not(.wait)) .card{grid-template-columns:minmax(200px,24%) minmax(0,1fr) 168px}}
 @media(max-width:1179px){#note{bottom:96px}
 /* Over the list it stands left of Orca's own button, in the room that is empty at the end. */
 body:not(.opened,.chat-list) #note{left:12px;right:72px;bottom:44px;transform:none;width:fit-content;max-width:none;margin-inline:auto}}

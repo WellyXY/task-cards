@@ -27,4 +27,4 @@ color:var(--t2);font-family:var(--orca-font-sans,var(--font))}
 
 /* How much a task matters: Orca's chip for the state of an item, and its rose for the one that has a color. */
 .pr{justify-self:start;width:fit-content;height:20px;padding:0 7px;border:1px solid var(--pl,var(--line));border-radius:10px;background:var(--pf,transparent);color:var(--pt,var(--t3));font-size:11px;font-weight:500;line-height:18px;white-space:nowrap}
-.pr.h{--pf:color-mix(in srgb,#ff2056 10%,transparent);--pl:color-mix(in srgb,#ff2056 30%,transparent);--pt:var(--rose)}.pr.m{--pf:var(--gray);--pt:var(--t1)}.pr.n{border-style:dashed;font-weight:400}
+.pr.h{--pf:color-mix(in srgb,#ff2056 10%,transparent);--pl:color-mix(in srgb,#ff2056 30%,transparent);--pt:var(--rose)}.pr.m{--pf:var(--gray);--pt:var(--t1)}
