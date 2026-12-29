@@ -181,7 +181,7 @@ export const cards = (S, saved = {}, history = results(S), since = null) => {
   const list = S.items.map(i => {
     const f = fields(i.about), old = past.get(i.n) ?? [], crew = now.get(i.n) ?? [], agents = crew.map(a => a.run === 'stopped' && takenOver(i, a.id, S.at - (a.pulse.for ?? 0), crew, old) ? { ...a, taken: true } : a), closed = CLOSED.includes(i.status), links = linksOf(i, f?.made), mine = saved[i.n]?.priority
     // Orca's own question first; the card's line only when Orca has none, as it is mostly the same one retold.
-    const asks = closed ? [] : i.status === 'needs_you' && i.asks.length ? i.asks : f?.ask ? [f.ask] : f?.you ? [f.you] : i.status === 'needs_you' ? ['The bot says it needs you, but did not write what to decide'] : []
+    const asks = closed ? [] : i.status === 'needs_you' && i.asks.length ? i.asks : f?.ask ? [f.ask] : f?.you ? [f.you] : i.status === 'needs_you' ? [i.words || 'The bot says it needs you, but did not write what to decide'] : []
     return {
       n: i.n, title: f?.task ?? i.title, name: i.title, short: f?.short ?? null, now: f?.now ?? null, nowAt: i.log.findLast(e => e.what === 'now')?.at ?? null, risk: f?.risk ?? null, question: questionOf(i, f, links), ...faces(i),
       what: f?.what ?? null, steps: f?.steps ?? [], before: f?.before ?? null, after: f?.after ?? null, doing: f?.doing ?? null, reason: f?.reason ?? null, meaning: f?.meaning ?? null, public: f?.public ?? null, publicMore: f?.publicMore ?? [], publicBroken: f?.publicBroken ?? false, where: f?.where ?? null, bot: i.bot, botId: i.botId, status: i.status, dropped: i.status === 'canceled',

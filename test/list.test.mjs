@@ -30,3 +30,10 @@ test('a bot that waits for the owner in its own chat is not said to rest', async
     await both({ chats: [{ id: 'h', home: 'b1', state }] }, p => assert.match(words(p.cards), new RegExp(`Garden bot is waiting for your ${what}`)))
   }
 })
+
+test('what the bot wrote is shown also when it gave no options', async () => {
+  await both({ items: [item(1, 'needs_you', { ask: { text: 'Please look at the draft and tell me' } })] }, p => { assert.match(cardOf(p, 1), /Please look at the draft and tell me/); assert.doesNotMatch(p.cards, /did not write what to decide/) })
+  assert.match(words((await shows(world({ items: [item(1, 'needs_you', { ask: { text: 'Please look at the draft' } })] }), { open: 1 })).detail), /Please look at the draft/)
+  await both({ items: [item(1, 'needs_you', { ask: { text: 'Long words' }, card: ['等你：Pick a colour'] })] }, p => assert.match(cardOf(p, 1), /Pick a colour/))
+  await both({ items: [item(1, 'needs_you')] }, p => assert.match(cardOf(p, 1), /did not write what to decide/))
+})
