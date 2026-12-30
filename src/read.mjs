@@ -121,7 +121,7 @@ export async function snapshot(o = reader(), now = Date.now, memo = memory()) {
     const items = await Promise.all(bots.map(async b => (await o.all(`Items of ${b.name}`, 'items', 'bot', 'item', 'list', '--bot', b.id, '--all')).map(i => ({
       n: i.number, bot: b.name, botId: b.id, title: i.title, about: i.description ?? null, doneMeans: i.doneMeans ?? '', status: i.status,
       createdAt: i.createdAt, updatedAt: i.updatedAt, closedAt: i.closedAt, closeNote: i.closeNote ?? null, chat: i.chat?.id ?? null, last: i.lastEventId ?? null, wait: i.wait?.text ?? null,
-      asks: i.question?.decisions?.map(d => d.question ?? '') ?? [], images: [...listed(i.question?.images), ...filesIn(i.question?.text, i.question?.decisions?.[0]?.question).videos], asker: i.question?.asked?.actor?.botId ?? b.id,
+      asks: i.question?.decisions?.map(d => d.question ?? '') ?? [], images: [...listed(i.question?.images), ...filesIn(i.question?.text, i.question?.decisions?.[0]?.question).videos], words: i.question && !i.question.decisions?.length ? filesIn(i.question.text).words.trim() : '', asker: i.question?.asked?.actor?.botId ?? b.id,
       question: i.question?.decisions?.length ? {
         event: i.question.eventId ?? null, at: i.question.asked ?? null, text: i.question.text ?? '',
         decisions: i.question.decisions.map(d => ({ question: d.question ?? '', multi: d.multi === true, options: (d.replies ?? []).map(r => ({ label: r.label, detail: r.detail ?? null, suggested: r.recommended === true })) }))

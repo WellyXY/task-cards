@@ -119,9 +119,11 @@ export const board = ({ read, readItem = async () => {}, memo = {}, store, chang
       return body === undefined ? { ok: false, error: 'There is no such result' } : { ok: true, body: size(body) > MAX - 100 ? cut(body, MAX / 3 - 100) : body }
     },
     card: n => state.ok ? full.cards.find(c => c.n === n) : undefined,
+    /** The same, also when the read after it failed: enough to open what the page still shows, not to act on it. */
+    shown: n => full?.cards.find(c => c.n === n),
     /** What was read last: every bot, every item, and what the agent in a chat is doing. */
     bots: () => full?.bots ?? [], items: () => [...items.values()], chat: id => chats[id]?.state ?? null,
-    agent: id => state.ok ? [...full.cards.flatMap(c => c.agents), ...full.loose.agents].find(a => a.id === id) ?? full.busy.filter(b => b.chat === id).map(b => ({ id, title: b.bot, handle: b.handle, ws: b.ws, home: b.bot, session: id }))[0] : undefined,
+    agent: id => full ? [...full.cards.flatMap(c => c.agents), ...full.loose.agents].find(a => a.id === id) ?? full.busy.filter(b => b.chat === id).map(b => ({ id, title: b.bot, handle: b.handle, ws: b.ws, home: b.bot, session: id }))[0] : undefined,
     stop: () => { stopped = true; if (timer) timers.clearTimeout(timer) }
   }
 }

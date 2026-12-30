@@ -9,6 +9,7 @@ import { takenOver } from './taken.mjs'
 
 export const CLOSED = ['done', 'canceled']
 const BLOCKED = ['blocked', 'waiting'] // both mean the agent is stopped on a person
+const ASKS = { blocked: 'permission', waiting: 'answer' }
 const HOUR = 36e5, QUARTER = 9e5, STARTING = 12e4
 
 export const firstLine = (text, max = 140) => {
@@ -124,12 +125,13 @@ const moved = (i, agents, old, closed) => Math.max(...closed ? [i.closedAt ?? 0]
 
 /** The bots at work in a chat of their own, whatever their cards say, each with its cards in progress in
  *  such a chat. An agent a bot started may run in the bot's home; that is not the bot. `itemless`: it has no
- *  open item at all, so no card tells of it. `chat` is the one at work the longest, `since` when that began. */
+ *  open item at all, so no card tells of it. `chat` is the one at work the longest, `since` when that began. One that is
+ *  stopped on the owner goes first, and `asks` says for what: 'permission' or 'answer'; else it is null. */
 const atWork = S => {
-  const agents = new Set(S.workers.map(w => w.s)), chats = Object.entries(S.agents).filter(([id, a]) => a.home && a.state === 'working' && !agents.has(id))
+  const agents = new Set(S.workers.map(w => w.s)), chats = Object.entries(S.agents).filter(([id, a]) => a.home && (a.state === 'working' || BLOCKED.includes(a.state)) && !agents.has(id))
   return S.bots.flatMap(b => {
-    const own = chats.filter(([, a]) => a.home === b.name).sort(([, x], [, y]) => (x.since ?? S.at) - (y.since ?? S.at)), mine = new Set(own.map(([id]) => id)), [chat, a] = own[0] ?? []
-    return mine.size ? [{ botId: b.id, bot: b.name, chat, since: a.since ?? null, ws: a.ws ?? null, handle: a.term?.startsWith('term_') ? a.term : null, itemless: !S.items.some(i => i.botId === b.id && !CLOSED.includes(i.status)), cards: S.items.filter(i => i.botId === b.id && i.status === 'in_progress' && mine.has(i.chat)).map(i => i.n).sort((x, y) => x - y) }] : []
+    const stops = a => BLOCKED.includes(a.state), own = chats.filter(([, a]) => a.home === b.name).sort(([, x], [, y]) => stops(y) - stops(x) || (x.since ?? S.at) - (y.since ?? S.at)), mine = new Set(own.map(([id]) => id)), [chat, a] = own[0] ?? []
+    return mine.size ? [{ botId: b.id, bot: b.name, chat, asks: ASKS[a.state] ?? null, since: a.since ?? null, ws: a.ws ?? null, handle: a.term?.startsWith('term_') ? a.term : null, itemless: !S.items.some(i => i.botId === b.id && !CLOSED.includes(i.status)), cards: S.items.filter(i => i.botId === b.id && i.status === 'in_progress' && mine.has(i.chat)).map(i => i.n).sort((x, y) => x - y) }] : []
   })
 }
 
@@ -157,7 +159,7 @@ export const cards = (S, saved = {}, history = results(S), since = null) => {
     return {
       id: w.d, handle: w.handle, ws: w.ws ?? a?.ws ?? null, home: a?.home ?? null, session: w.s, ...whose(w), title: S.tasks[w.t] ?? l?.title ?? a?.title ?? 'No title', helper: !!w.parent, agent: w.agent ?? l?.agent ?? null,
       since, says: firstLine(a?.says), pulse: p, run: !w.s || pick(jobs.get(w.s), a) === w ? runOf(w, a, p, S, since) : null, from: senderOf(S, a),
-      asksPermission: BLOCKED.includes(a?.state) // it waits for a yes or an answer, which is not the same as having stopped
+      asksAnswer: a?.state === 'waiting', asksPermission: BLOCKED.includes(a?.state) // it waits for a yes or an answer, which is not the same as having stopped
     }
   })
   // Handed in, or never in Orca's list of jobs, and at work all the same: it still runs, so it has a line, on the card of its last job.
@@ -165,7 +167,7 @@ export const cards = (S, saved = {}, history = results(S), since = null) => {
     const l = S.workers.filter(w => w.s === id), w = l.length ? pick(l, a) : null
     running.push({
       id: w?.d ?? id, handle: w?.handle ?? null, ws: w?.ws ?? a.ws, home: a.home, session: id, ...w ? whose(w) : { items: [], by: 'guess' }, title: a.title ?? S.tasks[w?.t] ?? 'No title', helper: !!w?.parent, agent: w?.agent ?? null,
-      since: a.since ?? null, says: firstLine(a.says), pulse: { state: BLOCKED.includes(a.state) ? 'needs_you' : 'working', for: null, stuckAt: null }, run: BLOCKED.includes(a.state) ? 'permission' : a.state, from: senderOf(S, a), asksPermission: BLOCKED.includes(a.state)
+      since: a.since ?? null, says: firstLine(a.says), pulse: { state: BLOCKED.includes(a.state) ? 'needs_you' : 'working', for: null, stuckAt: null }, run: BLOCKED.includes(a.state) ? 'permission' : a.state, from: senderOf(S, a), asksAnswer: a.state === 'waiting', asksPermission: BLOCKED.includes(a.state)
     })
   }
   // One agent can be linked to several items, and it still is one agent: `main` is the one item it is shown on, the first it was put on. A closed one only when no other is open.
@@ -174,11 +176,15 @@ export const cards = (S, saved = {}, history = results(S), since = null) => {
   for (const a of running) a.main = mainOf(a)
   // A second job of the same chat has no line of its own (`run` is null): it is where that chat is shown.
   for (const a of running) if (a.session && a.run === null && a.main !== null) a.main = running.find(x => x !== a && x.session === a.session && x.run !== null)?.main ?? a.main
+  // The chat of such a job is there to see; only its line stands elsewhere.
+  for (const a of running) if (a.run === null && S.agents[a.session]) a.aside = true
+  // Linked and not over, yet nowhere among Orca's workers here: it may run on another machine.
+  const seen = new Set([...S.workers.map(w => w.d), ...history.map(r => r.id)]), unlisted = i => i.links.some(l => l.kind === 'dispatch' && !l.settledAt && !['completed', 'failed', 'stopped'].includes(l.state) && !seen.has(l.latest ?? l.ref))
   const past = byItem(history), now = byItem(running)
   const list = S.items.map(i => {
     const f = fields(i.about), old = past.get(i.n) ?? [], crew = now.get(i.n) ?? [], agents = crew.map(a => a.run === 'stopped' && takenOver(i, a.id, S.at - (a.pulse.for ?? 0), crew, old) ? { ...a, taken: true } : a), closed = CLOSED.includes(i.status), links = linksOf(i, f?.made), mine = saved[i.n]?.priority
     // Orca's own question first; the card's line only when Orca has none, as it is mostly the same one retold.
-    const asks = closed ? [] : i.status === 'needs_you' && i.asks.length ? i.asks : f?.ask ? [f.ask] : f?.you ? [f.you] : i.status === 'needs_you' ? ['The bot says it needs you, but did not write what to decide'] : []
+    const asks = closed ? [] : i.status === 'needs_you' && i.asks.length ? i.asks : f?.ask ? [f.ask] : f?.you ? [f.you] : i.status === 'needs_you' ? [i.words || 'The bot says it needs you, but did not write what to decide'] : []
     return {
       n: i.n, title: f?.task ?? i.title, name: i.title, short: f?.short ?? null, now: f?.now ?? null, nowAt: i.log.findLast(e => e.what === 'now')?.at ?? null, risk: f?.risk ?? null, question: questionOf(i, f, links), ...faces(i),
       what: f?.what ?? null, steps: f?.steps ?? [], before: f?.before ?? null, after: f?.after ?? null, doing: f?.doing ?? null, reason: f?.reason ?? null, meaning: f?.meaning ?? null, public: f?.public ?? null, publicMore: f?.publicMore ?? [], publicBroken: f?.publicBroken ?? false, where: f?.where ?? null, bot: i.bot, botId: i.botId, status: i.status, dropped: i.status === 'canceled',
@@ -189,8 +195,8 @@ export const cards = (S, saved = {}, history = results(S), since = null) => {
       todo: f?.todo ?? null, waits: f?.waits ?? null, result: f?.result ?? null, outside: f?.outside ?? null, links,
       goals: f?.goals ?? [], gap: f?.gap ?? null, worst: f?.worst ?? null, next: f?.next ?? null, said: f?.said ?? null, guesses: f?.guesses ?? null, overturned: f?.overturned ?? null, doneMeans: i.doneMeans,
       asks, // What follows the first "；" is the bot's note to itself.
-      waitingFor: i.status === 'waiting' ? i.wait?.split(/[；;]/)[0].trim() || null : null,
-      agents, handedTo: handedOf(i, f?.given, running, itemOf), botWorking: !closed && !agents.length && i.status === 'in_progress' && S.agents[i.chat]?.state === 'working',
+      waitingFor: i.status === 'waiting' ? i.wait?.split(/[；;]/).map(x => x.trim()).find(Boolean) ?? null : null,
+      agents, unlisted: !closed && unlisted(i), handedTo: handedOf(i, f?.given, running, itemOf), botWorking: !closed && !agents.length && i.status === 'in_progress' && S.agents[i.chat]?.state === 'working',
       past: old.length, last: old[0] ? face(line(old[0], verdictsOf(i))) : null, at: i.closedAt ?? i.updatedAt, moved: moved(i, agents, old, closed), started: startedOf(i.log), closeNote: i.closeNote,
       news: news(i, agents, old, since)
     }

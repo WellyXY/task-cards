@@ -1,7 +1,7 @@
 // Board data in, HTML out. No DOM, so tests read what the owner would see.
 // Titles, comments and what agents say come from outside: every one goes through e(), hl() or rich().
 // A task is in one section only. The list here is the side panel's; the full page (`s.place` is 'full') has its own in whole.mjs, and both open the same card. It is the approved design: one block for what needs him, tiles for what goes on, a row for each of the others.
-import { adapt, answered, answerOf, closed, COLUMNS, columnOf, columns, crewOf, DONE, handed, HOW, isStuck, left, LEVELS, PRIORITIES, search, STAGES, stateName, STEPS, isPublic, lacks, publicOf, returned, shut, tickOf, withTalk, works } from './adapt.mjs'
+import { adapt, ANSWER, answered, answerOf, closed, COLUMNS, columnOf, columns, crewOf, DONE, handed, HOW, isStuck, left, LEVELS, PRIORITIES, search, STAGES, stateName, STEPS, isPublic, lacks, publicOf, returned, shut, tickOf, withTalk, works } from './adapt.mjs'
 import { all as allAway, entry, swap, undo, view as away } from './away.mjs'
 import { calls, line, room } from './chat.mjs'
 import { alone, busy, itemless } from './busy.mjs'
@@ -73,7 +73,7 @@ export const TICK = icon('M3 8.5l3.3 3.3L13 4.5'), ARROW = icon('M2.5 8h11M9.5 4
 export const halted = a => `Stuck${a.idle ? ` for ${span(a.idle)}` : ''}`
 export const time = (a, m) => {
   const run = runTime(a, m)
-  return a.allow ? 'Needs your OK' : a.stuck ? halted(a) : a.quiet ? `No activity for ${span(a.idle)}${run && `, running ${run}`}` : a.doing ?? (run ? `Working for ${run}` : 'Working')
+  return a.allow ? a.answer ? 'Needs your answer' : 'Needs your OK' : a.stuck ? halted(a) : a.quiet ? `No activity for ${span(a.idle)}${run && `, running ${run}`}` : a.doing ?? (run ? `Working for ${run}` : 'Working')
 }
 export const who = (t, m) => `<p class="who">${face(m, t.botId)}<span class="el" title="${e(cut(t.bot, 80))}">${e(cut(t.bot, 40))}</span>${swap(t, ref(t))}</p>`
 
@@ -83,7 +83,7 @@ const ref = t => `<span class="ref" data-ref="${t.n}" title="Put it in the messa
 export const open = (t, at = '') => `<button class="nm" data-card="${t.n}" title="${e(cut(nameOf(t) === t.title ? t.title : `${nameOf(t)}\n${t.title}`, 300))}" aria-label="${e(`Open task ${t.n}: ${cut(nameOf(t))}`)}">${at}<b>${e(cut(nameOf(t)))}</b></button>`
 export const came = (t, m) => m.moved(t) ? `<p class="from">Moved from ${e(cut(m.from(t), 40))}</p>` : ''
 // Orca does not say what an agent wants permission for, so its task stands for it and nothing here says for what.
-export const wants = a => `“${e(cut(a.title, 80))}” is waiting for your permission`
+export const wants = a => `“${e(cut(a.title, 80))}” is waiting for your ${a.answer ? 'answer' : 'permission'}`
 export const state = (x, t, i, gone = false) => {
   const say = { sending: `<span class="state">Sending…</span>`, sent: `<span class="state">${ARROW}${x.closed ? 'Sent to bot, no longer asked' : 'Sent to bot'}</span>`, approved: `<span class="state green">${TICK}Approved</span>`, unsure: `<span class="state amber"><span>Not sure,</span><button class="link" data-chat="${t.n}">check chat</button></span>`, failed: `<span class="state red"><span>Couldn't send${gone ? '' : ','}</span>${gone ? '' : `<button class="link" data-redo="${e(t.question.key)}:${i}" data-n="${t.n}">try again</button>`}</span>`, cut: `<span class="state amber"><span>Sent, but not finished,</span><button class="link" data-chat="${t.n}">check chat</button></span>` }[x.stage] ?? ''
   return say + (x.note && (['failed', 'unsure', 'cut'].includes(x.stage) || x.closed) ? `<span class="s">${e(cut(x.note, 200))}</span>` : '')
@@ -118,11 +118,13 @@ const MOST = 4 // lines on one card; with more, all but three are behind the las
 /** `bot` is the one the card belongs to: only another one is named on a line. */
 export const lines = (agents, bot, key, m, s) => {
   const l = agents.filter(a => a.run).sort((a, b) => turn(a) - turn(b)), all = l.length <= MOST || !!s.folds?.[key], rest = all ? [] : l.slice(MOST - 1)
-  const line = a => `<li data-a="${e(a.id)}"><button data-open="${e(a.id)}" title="${e(cut(a.title, 1000))}\nOpen in Orca">${sign(HOW[a.run] ? a.run : 'run', a.taken)}<span><span class="job">${e(a.title)}</span>${HOW[a.run] ? `<em class="${a.run}${a.taken ? ' taken' : ''}">${HOW[a.run]}</em>` : ''}${a.from && a.from !== bot ? `<em>Sent by ${e(cut(a.from, 40))}</em>` : ''}</span></button>${runTime(a, m)}</li>`
+  const line = a => `<li data-a="${e(a.id)}"><button data-open="${e(a.id)}" title="${e(cut(a.title, 1000))}\nOpen in Orca">${sign(HOW[a.run] ? a.run : 'run', a.taken)}<span><span class="job">${e(a.title)}</span>${HOW[a.run] ? `<em class="${a.run}${a.taken ? ' taken' : ''}">${a.answer ? ANSWER : HOW[a.run]}</em>` : ''}${a.from && a.from !== bot ? `<em>Sent by ${e(cut(a.from, 40))}</em>` : ''}</span></button>${runTime(a, m)}</li>`
   return l.length ? `<ul class="ags">${(all ? l : l.slice(0, MOST - 1)).map(line).join('')}${rest.length ? `<li><button class="rest" data-fold="${key}" data-on="1" aria-expanded="false">${rest.length} more${rest.every(a => !HOW[a.run]) ? ' running' : ''}</button></li>` : ''}</ul>` : ''
 }
+/** On which other cards its agents are; "being done" only where one works. */
+export const thereSays = t => { const l = (says, on) => on.length ? [`${says} ${on.map(n => `#${n}`).join(', ')}`] : []; return [...l('Being done in', t.elsewhere.filter(n => !t.rested.includes(n))), ...l('Its agent is on', t.rested)].join('. ') }
 /** No ring and no time: that agent is counted on the other card. */
-export const there = t => t.elsewhere.length && !closed(t) ? `<p class="there">Being done in ${t.elsewhere.map(n => `#${n}`).join(', ')}</p>` : ''
+export const there = t => t.elsewhere.length && !closed(t) ? `<p class="there">${thereSays(t)}</p>` : ''
 /** The one sentence of a card: what the bot wrote it does now, else the step it is at, else nothing. What came of his own answer goes first, and a step that still asks him after he answered is not shown. */
 const sentence = (t, m, s) => {
   if (t.unheard) return t.unheard

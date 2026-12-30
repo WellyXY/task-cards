@@ -7,9 +7,11 @@ const STATES = { ask: 'Needs you', stuck: 'Stuck', idle: 'Nobody on it', run: 'I
 
 /** What an agent that does not run is said to be, the same words in every place; its mark has the same name. Only `stopped` and `problem` say something went wrong, in red until somebody else takes it over (`taken`). */
 export const HOW = { permission: 'Waiting for your permission', stopped: 'Stopped before finishing', problem: 'Reported it couldn’t finish', asked: 'Waiting for an answer', helpers: 'Waiting for agents it sent', paused: 'Paused, not finished', unclear: 'No report yet' }
+/** One that waits for him: for his yes, or for an answer he has to give in its chat. */
+export const ANSWER = 'Waiting for your answer'
 const RESTS = ['asked', 'helpers', 'paused', 'unclear']
 // Waiting for his yes is not having stopped, and neither is being silent: a silent one still says it works.
-const agent = a => ({ id: a.id, title: a.title, says: a.says, since: a.since, allow: a.asksPermission === true, taken: a.taken === true, stuck: a.taken !== true && a.pulse.stuckAt !== null && a.pulse.state !== 'quiet' && a.asksPermission !== true, quiet: a.pulse.state === 'quiet' && a.asksPermission !== true, doing: a.pulse.state === 'stopped' && a.pulse.stuckAt === null && a.run === 'stopped' && !a.taken ? 'Just stopped' : HOW[a.run ?? a.pulse.state] ?? null, rests: a.taken === true || RESTS.includes(a.run ?? a.pulse.state), idle: a.pulse.for, run: a.run ?? null, by: a.by, from: a.from ?? null })
+const agent = a => ({ id: a.id, title: a.title, says: a.says, since: a.since, allow: a.asksPermission === true, answer: a.asksAnswer === true, taken: a.taken === true, stuck: a.taken !== true && a.pulse.stuckAt !== null && a.pulse.state !== 'quiet' && a.asksPermission !== true, quiet: a.pulse.state === 'quiet' && a.asksPermission !== true, doing: a.pulse.state === 'stopped' && a.pulse.stuckAt === null && a.run === 'stopped' && !a.taken ? 'Just stopped' : a.asksAnswer ? ANSWER : HOW[a.run ?? a.pulse.state] ?? null, rests: a.taken === true || RESTS.includes(a.run ?? a.pulse.state), idle: a.pulse.for, run: a.run ?? null, by: a.by, from: a.from ?? null, aside: a.aside === true })
 /** An agent is on one card only; on another that is linked to it too, only the number of that card is known. */
 const away = (a, c) => a.main != null && a.main !== c.n
 // Bots also write "等你：不用" when nothing waits for him. Counting that would call him for nothing.
@@ -53,8 +55,8 @@ export const adapt = (board, now, can = [], held = {}) => {
   // Only a real link puts an agent on a card; one whose card is a guess stands under "No card".
   const goals = goalsOf(board), linked = a => a.by !== 'guess', guesses = new Map(board.cards.flatMap(c => c.agents.filter(a => !linked(a)).map(a => [a.id, a])))
   const tasks = board.cards.map(c => {
-    const mine = c.agents.filter(linked), handedTo = list(c.handedTo), elsewhere = [...new Set(mine.filter(a => away(a, c)).map(a => a.main))].filter(n => !handedTo.some(h => h.n === n)), agents = mine.filter(a => !away(a, c)).map(agent).sort((a, b) => rank(a) - rank(b)), asks = asksOf(c), kept = held[c.n]?.until > now ? held[c.n].was : c.priority
-    return { steps: [], ...c, aims: aimsOf(goals, c.n), waitingFor: c.waitingFor?.replace(/^\s*等\s*(?=.)/, '') ?? null, risk: Array.isArray(c.risk) ? c.risk : null, question: closed(c) ? null : c.question ?? null, asks, agents, elsewhere, handedTo, kept, ...rowOf(c), state: stateOf({ ...c, handedTo, asks, priority: kept }, agents, elsewhere), met: c.goals.filter(g => g.state === '過').length }
+    const mine = c.agents.filter(linked), handedTo = list(c.handedTo), off = mine.filter(a => away(a, c)), elsewhere = [...new Set(off.map(a => a.main))].filter(n => !handedTo.some(h => h.n === n)), rested = elsewhere.filter(n => !off.some(a => a.main === n && ['working', 'quiet'].includes(a.pulse.state))), agents = mine.filter(a => !away(a, c)).map(agent).sort((a, b) => rank(a) - rank(b)), asks = asksOf(c), kept = held[c.n]?.until > now ? held[c.n].was : c.priority
+    return { steps: [], ...c, aims: aimsOf(goals, c.n), waitingFor: c.waitingFor?.replace(/^\s*等\s*(?=.)/, '') ?? null, risk: Array.isArray(c.risk) ? c.risk : null, question: closed(c) ? null : c.question ?? null, asks, agents, elsewhere, rested, handedTo, kept, ...rowOf(c), state: stateOf({ ...c, handedTo, asks, priority: kept }, agents, elsewhere), met: c.goals.filter(g => g.state === '過').length }
   }).sort(order)
   return { at: board.at, now, hidden: board.hidden ?? 0, archivedMore: board.archivedMore ?? 0, tasks, goals, can: new Set(can), working: board.working ?? null, loose: { agents: [...board.loose.agents, ...guesses.values()].map(agent).sort((a, b) => rank(a) - rank(b)), past: board.loose.past } }
 }

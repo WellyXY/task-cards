@@ -8,7 +8,7 @@ import { back, bar, beside, missing, under, windowed } from './frames.mjs'
 import { hands } from './handed.mjs'
 import { links, older } from './links.mjs'
 import { trail } from './trail.mjs'
-import { began, came, CROSS, cut, e, exact, goes, goesOut, halted, hl, isPublic, lacking, lacks, long, many, nameOf, note, plain, POSES, rich, RISK, span, state, stamp, stepNow, there, TICK, tile, time, toward, verdict, wants, fold } from './view.mjs'
+import { began, came, CROSS, cut, e, exact, goes, goesOut, halted, hl, isPublic, lacking, lacks, long, many, nameOf, note, plain, POSES, rich, RISK, span, state, stamp, stepNow, there, thereSays, TICK, tile, time, toward, verdict, wants, fold } from './view.mjs'
 
 /* Each bot's picture: its mark and the ground behind the window, by its place among the bots. Five tones, light to deep. */
 const BOTS = [
@@ -113,7 +113,7 @@ const work = t => t.before && t.after ? both(t) : stepsOf(t) ?? both(t)
 /** One sentence where there is no window: the bot's own Now, else what Orca knows. */
 const sentence = (t, m) => {
   const a = t.agents.find(onIt)
-  return t.now ? plain(t.now) : t.unheard ? t.unheard : closed(t) && t.closeNote ? cut(plain(t.closeNote).split('\n')[0], 200) : closed(t) ? '' : t.waitingFor ? `Waiting for ${plain(t.waitingFor)}` : a ? a.title : t.botWorking ? `${t.bot} is working on it` : t.elsewhere.length ? `Being done in ${t.elsewhere.map(n => `#${n}`).join(', ')}` : t.status === 'planned' ? 'Not started yet' : ''
+  return t.now ? plain(t.now) : t.unheard ? t.unheard : closed(t) && t.closeNote ? cut(plain(t.closeNote).split('\n')[0], 200) : closed(t) ? '' : t.waitingFor ? `Waiting for ${plain(t.waitingFor)}` : a ? a.title : t.botWorking ? `${t.bot} is working on it` : t.elsewhere.length ? thereSays(t) : t.status === 'planned' ? 'Not started yet' : ''
 }
 /* Details */
 const CHECK = { 過: ['p', 'Passed'], 沒過: ['f', 'Failed'], 沒驗: ['n', 'Not checked yet'], 等你看: ['n', 'For you to check'] }
@@ -141,7 +141,7 @@ const BY = { owner: 'You set it', guess: 'A guess by the bot', bot: 'Set by the 
 const about = (t, m, s, shown) => {
   const level = t.priorityBy === 'none' ? '' : t.priority, goal = toward(t, m)
   const rows = [['Risk', t.risk ? t.risk.map(r => RISK[r] ?? e(r)).join(', ') || 'None' : 'Not stated'],
-    ['Priority', closed(t) || !level ? '' : `<select data-level="${t.n}" data-is="${level}" aria-label="Priority" title="${BY[t.byOwner ? 'owner' : t.priorityBy]}">${PRIORITIES.map(p => `<option value="${p}">${LEVELS[p]}</option>`).join('')}${t.priorityBy === 'owner' ? '<option value="bot">Let the bot decide</option>' : ''}</select>`],
+    ['Priority', closed(t) ? '' : `<select data-level="${t.n}" data-is="${level}" aria-label="Priority" title="${BY[t.byOwner ? 'owner' : t.priorityBy] ?? 'No priority yet'}">${level ? '' : '<option value="" disabled selected>Not set</option>'}${PRIORITIES.map(p => `<option value="${p}">${LEVELS[p]}</option>`).join('')}${t.priorityBy === 'owner' ? '<option value="bot">Let the bot decide</option>' : ''}</select>`],
     ['Stage', closed(t) ? '' : t.stage ? e(STEPS[t.stage] ?? t.stage) : 'Not recorded'],
     ['Now', t.now && shown ? `${hl(plain(t.now), s.q)}${t.nowAt ? ` <span class="s">${stamp(t.nowAt)}</span>` : ''}` : ''],
     ['Waiting for', hl(plain(t.waitingFor), s.q)], ['Next', hl(plain(t.next), s.q)], ['Biggest gap', hl(plain(t.worst), s.q)], ['How it ended', hl(plain(t.closeNote), s.q)], ['Came out', e(m.goals?.tasks[t.n]?.outcome)],
