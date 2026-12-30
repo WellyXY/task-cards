@@ -89,10 +89,12 @@ export const board = ({ read, readItem = async () => {}, memo = {}, store, chang
     had: (n, bot) => before.get(n)?.includes(bot) ?? false,
     /** An agent event: only a new state is urgent. */
     heard: ({ paneKey, state: to }) => { const was = states.get(paneKey); states.set(paneKey, to); soon(was === to ? BUSY_GAP : GAP) },
-    get: async ({ touched = false } = {}) => {
+    /** `anew`: he asked for it to be read now, so what was read a moment ago, or began to be, is not the answer. */
+    get: async ({ touched = false, anew = false } = {}) => {
       const fresh = touched && touch()
       askedAt = now()
-      return state.ok && !fresh && !timer && !reading && now() - readAt < FRESH ? state : refresh()
+      if (anew && reading) await reading
+      return !anew && state.ok && !fresh && !timer && !reading && now() - readAt < FRESH ? state : refresh()
     },
     /** What a card shows only when opened. `n` null: the results that belong to no item. */
     past: async (n, from = 0) => {
@@ -119,7 +121,7 @@ export const board = ({ read, readItem = async () => {}, memo = {}, store, chang
     card: n => state.ok ? full.cards.find(c => c.n === n) : undefined,
     /** What was read last: every bot, every item, and what the agent in a chat is doing. */
     bots: () => full?.bots ?? [], items: () => [...items.values()], chat: id => chats[id]?.state ?? null,
-    agent: id => state.ok ? [...full.cards.flatMap(c => c.agents), ...full.loose.agents].find(a => a.id === id) : undefined,
+    agent: id => state.ok ? [...full.cards.flatMap(c => c.agents), ...full.loose.agents].find(a => a.id === id) ?? full.busy.filter(b => b.chat === id).map(b => ({ id, title: b.bot, handle: b.handle, ws: b.ws, home: b.bot, session: id }))[0] : undefined,
     stop: () => { stopped = true; if (timer) timers.clearTimeout(timer) }
   }
 }
