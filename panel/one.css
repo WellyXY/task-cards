@@ -22,7 +22,8 @@
 .o-far{flex:none;display:flex;gap:2px;width:72px;margin-top:8px}.o-far u{flex:1;min-width:0;height:2px;border-radius:2px;background:var(--off);opacity:.45}.o-far .on{background:var(--c,var(--off));opacity:1}.o-far .at{background:var(--c,var(--off));opacity:.6}
 .o-prog svg{flex:none;width:12px;height:12px;margin:3px 0 0 -4px;transition:transform .15s}.o-prog[aria-expanded=true] svg{transform:rotate(90deg)}.o-prog+.o-steps{margin:10px 0 4px;--gap:8px}:is(.o-prog,.o-prog+.o-steps)+.ask:not(:empty){margin-top:12px}.o-prog+.o-steps .now{font-size:var(--m);line-height:21px}
 .o-say,.o-why{margin-top:4px}.qq+.qq{margin-top:20px}.one .lacks{margin-top:10px;color:var(--o-amber)}
-.brief{white-space:pre-line}.brief.cut{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.brief>div+div{margin-top:12px}
+.o-text{margin-top:6px}.one .md{color:var(--tx);line-height:21px}.one .o-text .md{color:var(--hi)}.brief.cut{display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden}.one :is(.o-say,.o-why,.o-what) code{font:inherit;background:var(--code);border-radius:4px;padding:1px 5px}
+.o-files{margin-top:12px}.o-files+.ask:not(:empty){margin-top:14px}
 .quote{padding-left:11px;border-left:2px solid var(--pickl)}.one .quote{border-color:var(--off)}
 .o-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.o-acts>button{min-height:32px;min-width:64px;padding:5px 14px;border-radius:8px;background:var(--nob);color:var(--hi);font-weight:var(--b);text-align:center}.o-acts>button:hover{background:var(--noh)}.o-acts>button:disabled{opacity:.45}
 .o-acts>.go1{background:var(--gob);color:var(--got)}.o-acts>.go1:hover{background:var(--goh1)}.o-acts small{font-size:var(--s);font-weight:400;color:var(--dim);margin-left:8px}.o-acts .go1 small{color:var(--gos)}.o-acts>.on{box-shadow:0 0 0 2px var(--o-bg),0 0 0 3.5px var(--o-amber)}
@@ -43,7 +44,7 @@
 .o-steps .later{color:var(--dim)}.o-steps .later .m i,.o-chk.n .m i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--off)}
 /* Steps from Orca's records, on a card whose bot wrote none. */
 .o-in>.o-all{align-self:flex-start;margin:0 0 12px}.o-in>.o-all+.s{margin:-6px 0 12px}.o-in2 section>.o-all:has(+.o-trail){margin:0 0 8px}
-.o-last{margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid color-mix(in srgb,var(--hi) 10%,transparent);color:var(--hi);white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}.o-last .s{margin-bottom:4px;color:var(--dim)}
+.o-last{margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid color-mix(in srgb,var(--hi) 10%,transparent);color:var(--hi);overflow-wrap:anywhere;user-select:text}.o-last .md{color:var(--hi)}.o-last .s{margin-bottom:4px;color:var(--dim)}
 .o-trail li{max-width:none;gap:12px;color:var(--soft)}.o-trail li+li{margin-top:14px}.o-trail .w{flex:1;min-width:0;text-align:left}.o-trail .tx,.o-trail .un{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.o-trail .open .tx,.o-trail .open .un{display:block}
 .o-trail .un,.o-trail time{font-size:var(--s);color:var(--dim)}.o-trail .un.red{color:var(--o-red)}.o-trail time{flex:none;font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}.o-trail button:hover{color:var(--hi)}
 .o-trail :is(.dot,.back) .m i{width:5px;height:5px;border-radius:50%;background:var(--off)}.o-trail .end{color:var(--hi);font-size:var(--l);line-height:22px;font-weight:var(--b)}.o-trail .end .w{overflow-wrap:anywhere}.o-trail .end .m{height:22px}

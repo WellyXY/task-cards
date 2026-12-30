@@ -4,7 +4,7 @@ import { poses } from './consent.mjs'
 import { fields, PRIORITIES } from './fields.mjs'
 import { handedOf } from './handed.mjs'
 import { linksOf } from './links.mjs'
-import { faces, filesIn, picturesOf } from './shown.mjs'
+import { attachedTo, faces, filesFor, filesIn, picturesOf } from './shown.mjs'
 import { takenOver } from './taken.mjs'
 
 export const CLOSED = ['done', 'canceled']
@@ -107,10 +107,10 @@ const NOTHING = /^\s*(不用|不需要|不必|沒有|沒事|無)\s*([；;，,。
 const wordsOf = i => { const e = i.log.findLast(e => e.what === 'did' && e.k === 'wrote'); return e ? { text: e.whole ?? e.text, at: e.at } : null }
 const askIdOf = (i, asks) => { const l = asks.filter(q => !NOTHING.test(q)); return !l.length ? null : i.status === 'needs_you' && i.question?.event || createHash('sha256').update(JSON.stringify(l)).digest('hex').slice(0, 24) }
 /** What waits for his answer, whole. `key` changes with any change in the card as it is written, understood or not, but for the lines of `ROW` in fields.mjs: an answer is only for what he saw.
- *  On a card that says Public the pictures, videos and links he is shown with it count too, also when a newer comment brought them or took them away: he may say yes to what is there. */
+ *  On a card that says Public the pictures, videos, files and links he is shown with it count too, also when a newer comment brought them or took them away: he may say yes to what is there. */
 const questionOf = (i, f, links) => {
   if (i.status !== 'needs_you' || !i.question) return null
-  const open = f?.risk?.includes('Public'), shown = open ? picturesOf(i).map(p => p.id) : [], to = open ? links.map(l => l.url) : []
+  const open = f?.risk?.includes('Public'), shown = open ? [...picturesOf(i), ...attachedTo(i)].map(p => p.id) : [], to = open ? links.map(l => l.url) : []
   return { ...i.question, text: filesIn(i.question.text, i.question.decisions[0]?.question).words, decisions: i.question.decisions.map(d => ({ ...d, ...poses(d) && { poses: true } })), key: createHash('sha256').update(JSON.stringify([i.n, i.botId, i.question, f?.risk ?? null, ...f ? [f.raw] : [], ...shown.length ? [{ shown }] : [], ...to.length ? [{ to }] : []])).digest('hex').slice(0, 24) }
 }
 
@@ -199,7 +199,7 @@ export const cards = (S, saved = {}, history = results(S), since = null) => {
     // Orca's own question first; the card's line only when Orca has none, as it is mostly the same one retold.
     const asks = closed ? [] : i.status === 'needs_you' && i.asks.length ? i.asks : f?.ask ? [f.ask] : f?.you ? [f.you] : i.status === 'needs_you' ? [i.words || 'The bot needs you on this'] : []
     return {
-      n: i.n, title: f?.task ?? i.title, name: i.title, short: f?.short ?? null, now: f?.now ?? null, nowAt: i.log.findLast(e => e.what === 'now')?.at ?? null, risk: f?.risk ?? null, question: questionOf(i, f, links), ...faces(i),
+      n: i.n, title: f?.task ?? i.title, name: i.title, short: f?.short ?? null, now: f?.now ?? null, nowAt: i.log.findLast(e => e.what === 'now')?.at ?? null, risk: f?.risk ?? null, question: questionOf(i, f, links), ...faces(i), files: filesFor(i),
       what: f?.what ?? null, steps: f?.steps ?? [], words: closed || f?.steps?.length ? null : wordsOf(i), before: f?.before ?? null, after: f?.after ?? null, doing: f?.doing ?? null, reason: f?.reason ?? null, meaning: f?.meaning ?? null, public: f?.public ?? null, publicMore: f?.publicMore ?? [], publicBroken: f?.publicBroken ?? false, where: f?.where ?? null, bot: i.bot, botId: i.botId, status: i.status, dropped: i.status === 'canceled',
       stage: closed ? '完成' : f?.stage ?? null, // null: nobody wrote one
       // The owner's own pick wins over what the bot wrote.

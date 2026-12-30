@@ -4,7 +4,7 @@ import { cards, pastOf, results, startedOf } from './cards.mjs'
 import { fields } from './fields.mjs'
 import { cut, fitBoard, fitCard, fitPast, MAX, size } from './fit.mjs'
 import { readPost } from './post.mjs'
-import { faces, picturesOf, readShown } from './shown.mjs'
+import { attachedTo, faces, filesFor, openAttached, picturesOf, readShown } from './shown.mjs'
 import { why } from './store.mjs'
 import { trailOf } from './trail.mjs'
 
@@ -97,7 +97,7 @@ export const board = ({ read, readItem = async () => {}, memo = {}, store, chang
     past: async (n, from = 0) => {
       const r = await pastFull(n)
       if (!r.ok) return r
-      const card = r.i ? fitCard({ ...full.cards.find(c => c.n === n), ...faces(r.i, r.log), started: startedOf(r.log) }, MAX / 3) : null, post = r.i ? await readPost(fields(r.i.about)?.posts, path.join(store.dir, 'posts')) : null
+      const card = r.i ? fitCard({ ...full.cards.find(c => c.n === n), ...faces(r.i, r.log), files: filesFor(r.i, r.log), started: startedOf(r.log) }, MAX / 3) : null, post = r.i ? await readPost(fields(r.i.about)?.posts, path.join(store.dir, 'posts')) : null
       const history = r.i ? r.log.filter(e => e.what === 'step').map(e => ({ at: e.at, to: e.to })).reverse().slice(0, 200) : []
       // Only for a card whose bot wrote no steps.
       const trail = r.i && !card.steps?.length ? trailOf(r.i, r.log, r.past, card.agents) : null
@@ -107,6 +107,13 @@ export const board = ({ read, readItem = async () => {}, memo = {}, store, chang
     picture: async (n, id, from = 0) => {
       const i = items.get(n), x = i && picturesOf(i, memo.items?.get(n)?.log ?? i.log).find(x => x.id === id)
       return x ? readShown(x.path, from) : { ok: false, error: 'There is no such picture' }
+    },
+    /** Opens one file that Orca has as attached to this item now. The page gives an id; where the file is, only Orca says. */
+    file: async (n, id, how) => {
+      const r = await pastFull(n)
+      if (!r.ok) return r
+      const x = attachedTo(r.i, r.log).find(x => x.id === id)
+      return x ? openAttached(x.path, how) : { ok: false, error: 'it is no longer attached to this task' }
     },
     /** One past result whole, for those `past` had to cut. */
     result: async (n, id) => {

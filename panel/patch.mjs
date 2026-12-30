@@ -1,6 +1,6 @@
 // Turns what is on the page into the new HTML by changing only what differs. An element that stays is the
 // same element: its scroll, the keyboard, a selection and a press that has begun all stay with it.
-const KEYS = ['col', 't', 'a', 'post', 'id', 'card', 'result', 'fold', 'open', 'way', 'jump', 'item', 'row', 'said', 'tick', 'pick', 'ans', 'down', 'pic', 'reply', 'talk', 'shot', 'archive', 'restore', 'away', 'web']
+const KEYS = ['col', 't', 'a', 'post', 'id', 'card', 'result', 'fold', 'open', 'way', 'jump', 'item', 'row', 'said', 'tick', 'pick', 'ans', 'down', 'pic', 'reply', 'talk', 'shot', 'archive', 'restore', 'away', 'web', 'file']
 const own = x => x.id || KEYS.filter(k => x.dataset?.[k] !== undefined).map(k => `${k}=${x.dataset[k]}${k === 'way' ? x.dataset.v : k === 'pick' || k === 'ans' ? `:${x.dataset.k}` : ''}`).join()
 /** Every child by a name: its own, or its place after the last one that has one, so that a text never becomes the text under another line. */
 const named = x => {

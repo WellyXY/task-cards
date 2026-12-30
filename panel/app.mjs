@@ -609,7 +609,7 @@ const leave = () => {
   putBack(back)
   return n
 }
-// An answer's link to a task closes the chat; Back opens it again where it was.
+// An answer's link to a task closes the chat; Back opens it again where it was. From a link on a card Back goes to that card.
 let trail = [], had = []
 const close = () => {
   const back = [...trail], step = back.pop()
@@ -617,7 +617,7 @@ const close = () => {
   if (step.open === null) leave(); else { void enter(step.open, from) }
   trail = back
   if (step.bot && step.chat === 'list') s.picked.list = step.bot
-  openChat(step.chat, step.at)
+  if (step.chat) openChat(step.chat, step.at)
 }
 const closeCard = () => { const n = leave(), x = from?.isConnected && seen(from) ? from : from && same(from, $('cards')); const to = seen(x) ? x : $('cards').querySelector(`[data-card="${n}"]`); if (place === 'side' && s.wide && seen(to) && !inSight(to.closest('.card') ?? to)) reveal(to, true); to?.focus({ preventScroll: true }) }
 const enter = async (n, by) => {
@@ -625,7 +625,7 @@ const enter = async (n, by) => {
   if (s.list) { s.list = false; s.batch = null }
   if (s.open === null) rest = here()
   s.open = n; s.past = s.result = null; s.conf = {}; s.full = s.swapped = false; want = 0; swap()
-  for (const k of ['pics', 'past', 'd-said', 'd-checks', 'd-history']) delete s.more[k]
+  for (const k of ['pics', 'files', 'past', 'd-said', 'd-checks', 'd-history']) delete s.more[k]
   for (const k in s.folds) if (k === 'det' || k === 'steps' || k.startsWith('chk-') || k.startsWith('tr-')) delete s.folds[k]
   draw()
   for (const x of $('detail').querySelectorAll('.scroll')) x.scrollTop = 0
@@ -700,7 +700,7 @@ document.addEventListener('click', async ev => {
   if ('away' in d) { if (d.away) showAway(); else shutAway(); return }
   if (see.click(d)) return
   if (d.chat) { const n = Number(d.chat); if (s.open !== n) await enter(n, t); openChat('card'); return }
-  if (d.card) { const r = s.chat && t.closest('.room'), step = r && { open: s.open, chat: s.chat, bot: s.say?.bot, at: r.querySelector('.log').scrollTop }; await enter(Number(d.card), t); if (step) trail = [...had, step] }
+  if (d.card) { const r = s.chat && t.closest('.room'), step = r ? { open: s.open, chat: s.chat, bot: s.say?.bot, at: r.querySelector('.log').scrollTop } : t.matches('#info [role=link]') && { open: s.open }; await enter(Number(d.card), t); if (step) trail = [...had, step] }
   else if ('list' in d) showList(!s.list)
   else if (d.unpic) { const id = t.closest('#write') ? 'words' : 'text'; pics.remove(BOX[id].key(), d.unpic); $(id).focus({ preventScroll: true }) }
   else if (d.talk) { if (s.open !== null && s.open !== Number(d.home)) leave(); if (s.open === null) s.picked.list = d.bot; openChat(s.open === null ? 'list' : 'card') }
@@ -737,6 +737,8 @@ document.addEventListener('click', async ev => {
     box.remove()
     say(done ? 'Post copied.' : "Couldn't copy. Select the text yourself.")
   }
+  // A second press of a double click would open it twice.
+  else if (d.file) { if (ev.detail > 1) return; const name = shown.one?.files?.find(f => f.id === d.file)?.name ?? 'the file', r = await ask('file.open', { n: s.open, id: d.file }); if (!r.ok || r.shown) say(r.ok ? `${name} can't be opened from here, so Finder shows where it is.` : `Couldn't open ${name}: ${r.error}`) }
   else if (d.item) { const r = await ask('item.open', { n: Number(d.item) }); say(r.ok ? 'Opened in Orca.' : `Couldn't open it: ${r.error}`) }
   else if (d.open) {
     const r = await ask('agent.open', { id: d.open })

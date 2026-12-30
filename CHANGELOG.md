@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.15.3
+
+- An opened card keeps the paragraphs, lists and links a bot wrote.
+- A link to another task shows its words and opens that card.
+- Files a bot attached, such as web pages, PDFs and notes, are on the card. Press one to open it. The newest is first.
+- If a file is no longer on your computer, the card says so.
+
 ## 0.15.2
 
 - When you ask a bot something from the task list, its answer shows in the chat, also when the bot wrote it only as a comment on the item.

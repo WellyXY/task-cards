@@ -89,7 +89,7 @@ const films = (v, l) => l.length ? `<div class="sh-films">${l.map(p => film(v, p
 /** The videos and the words that go with them: side by side when there is one upright video and room for both. */
 export const beside = (v, l, words) => l.length ? `<div class="sh-two${l.length === 1 ? '' : ' more'}">${films(v, l)}${words ? `<div class="sh-words">${words}</div>` : ''}</div>` : words
 /** What the bot wrote with a video, whole and open: often that is the post itself. Its reason may stand in place of the question's own words. */
-const wrote = (t, v) => { const l = []; let at = 0; for (const g of v.from) { if (v.all.slice(at, at += g.n).some(p => p.video)) l.push(g.text ?? (t.reason ? explained(t.question) : '')) } return l.filter(x => x?.trim()).map(x => note(x)).join('') }
+const wrote = (t, m, v) => { const l = []; let at = 0; for (const g of v.from) { if (v.all.slice(at, at += g.n).some(p => p.video)) l.push(g.text ?? (t.reason ? explained(t.question) : '')) } return l.filter(x => x?.trim()).map(x => note(x, m)).join('') }
 /** Many at once, to compare: a line for each option, or of three when no option is known. A press shows one at full size. */
 const lines = (v, pub = false) => {
   const one = i => {
@@ -110,7 +110,7 @@ const size = p => `<p class="sh-size" data-of="${e(p.id)}" hidden></p>`
 
 /** The window: [class, bar, inside]. `instead`: what the pictures stand in place of, and a press brings back. */
 export const windowed = (t, m, v, instead) => {
-  const words = v.films.length ? wrote(t, v) : '', with1 = words && `<div class="sh-words under">${words}</div>`
+  const words = v.films.length ? wrote(t, m, v) : '', with1 = words && `<div class="sh-words under">${words}</div>`
   if (v.board) return ['shots flat', `<span>${counted(v.l)}</span>${swap(instead)}`, lines(v) + with1]
   const p = v.l[v.at]
   if (v.n === 1 && p.video) return ['shots flat solo film', `<span>Video</span>${swap(instead)}`, beside(v, [p], words)]

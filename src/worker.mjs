@@ -31,7 +31,7 @@ export default function activate(orca) {
     const [say, opens] = await asked
     s = part('archive', () => away.mark(s, b.items()), s)
     const aims = s.ok ? part('goals', aimed) : undefined
-    return { ...s, ...aims ? { goals: aims } : {}, can: [...process.platform === 'darwin' ? ['item.open'] : [], ...say ? ['say', 'approve'] : [], ...opens ? ['full.open'] : []], talk: part('talk', t.list, []), kept: KEEPS }
+    return { ...s, ...aims ? { goals: aims } : {}, can: [...process.platform === 'darwin' ? ['item.open', 'file.open'] : [], ...say ? ['say', 'approve'] : [], ...opens ? ['full.open'] : []], talk: part('talk', t.list, []), kept: KEEPS }
   }
   orca.panels.handle('board.get', async look => { const asked = able(); return answer(await b.get(look ?? {}), asked) })
   // Only when the other place is there: a page that was open all along hears of it, a new one asks by itself.
@@ -74,6 +74,7 @@ export default function activate(orca) {
   orca.panels.handle('card.past', ({ n, from = 0 }) => { if (!Number.isInteger(from) || from < 0) throw new Error('That is not a place to start from'); return b.past(n === null ? null : item(n), from) })
   orca.panels.handle('card.result', ({ n, id }) => b.result(n === null ? null : item(n), String(id)))
   orca.panels.handle('card.picture', ({ n, id, from = 0 }) => b.picture(item(n), String(id), from))
+  orca.panels.handle('file.open', ({ n, id }) => b.file(item(n), String(id)))
   orca.panels.handle('card.set', async ({ n, priority }) => {
     let error = null
     try { files.set(item(n), priority) } catch (e) { error = e.message }

@@ -5,7 +5,7 @@ import { alone, busy } from './busy.mjs'
 import { first, hint, isNew } from './empty.mjs'
 import { hands } from './handed.mjs'
 import { heads, isRow, row, some as finished } from './rows.mjs'
-import { aimsLow, awayIn, began, came, clock, count, cut, doneOf, e, face, fold, halted, lastWords, line1, lines, list, loose, many, mineIs, nameOf, open, picks, plain, results, span, there, tile, who } from './view.mjs'
+import { aimsLow, awayIn, began, brief, came, clock, count, cut, doneOf, e, face, fold, halted, lastWords, line1, lines, list, loose, many, mineIs, nameOf, open, picks, plain, results, span, there, tile, who } from './view.mjs'
 
 const AT = STAGES.slice(0, 4)
 const bar = (t, m) => { const k = AT.indexOf(t.stage), says = e(k < 0 ? STEPS[t.stage] ?? t.stage : `Step ${k + 1} of 4: ${STEPS[t.stage]}`); return !t.stage ? '' : `<div class="bar" role="img" aria-label="${says}" title="${says}" data-tile="${tile(m.board, t.botId)}"><span aria-hidden="true">${e(STEPS[t.stage] ?? t.stage)}</span>${AT.map((_, i) => `<u class="${i < k ? 'on' : i === k && t.status !== 'planned' ? 'at' : ''}"></u>`).join('')}</div>` }
@@ -13,10 +13,10 @@ const nowOf = (t, m, s) => {
   const k = columnOf(t)
   // What came of his own answer is not the bot's sentence, so it stays.
   if (t.handed) return `<p>${t.unheard}</p>`
-  if (k === 'do') return t.agents.some(a => a.run) || t.elsewhere.length || t.handedTo.length ? '' : (t.unheard ? `<p>${t.unheard}</p>` : line1(plain(lastWords(t, m, s)?.text ?? ''))) + alone(t, m)
+  if (k === 'do') return t.agents.some(a => a.run) || t.elsewhere.length || t.handedTo.length ? '' : (t.unheard ? `<p>${t.unheard}</p>` : line1(brief(lastWords(t, m, s)?.text))) + alone(t, m)
   const old = t.now && t.nowAt && m.now - t.nowAt > 864e5 ? ` <span class="s">${span(m.now - t.nowAt)} ago</span>` : ''
   const says = t.now ? e(cut(plain(t.now), 200)) + old : t.unheard ?? ''
-  if (!says) return line1(plain(lastWords(t, m, s)?.text ?? ''))
+  if (!says) return line1(brief(lastWords(t, m, s)?.text))
   return `<p${t.nowAt ? ` title="Written ${clock(t.nowAt)}"` : ''}>${says}</p>`
 }
 const card = (t, m, s) => {

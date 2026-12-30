@@ -142,8 +142,8 @@ const svg = (doc, d, size, says) => {
   const x = doc.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = doc.createElementNS('http://www.w3.org/2000/svg', 'path')
   x.setAttribute('viewBox', `0 0 ${size} ${size}`); says ? (x.setAttribute('role', 'img'), x.setAttribute('aria-label', says)) : x.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); x.append(p); return x
 }
-/** Elements for `text`. `title(n)` is what task n is called, { name, needs }, or null when it is not on the board. */
-export const build = (text, { title = () => null, doc = document } = {}) => {
+/** Elements for `text`. `title(n)` is what task n is called, { name, needs }, or null when it is not on the board. `own`: a link to a task keeps the bot's words. `line`: a sentence, so only what can stand in one. */
+export const build = (text, { title = () => null, doc = document, own = false, line = false } = {}) => {
   const el = (tag, kids = [], cls) => { const x = doc.createElement(tag); if (cls) x.className = cls; x.append(...kids); return x }
   // Not a button: Chrome keeps one in a box of its own, and a long name must go on in the line.
   const go = kids => { const a = el('span', kids, 'link'); a.setAttribute('role', 'link'); a.tabIndex = 0; return a }
@@ -154,7 +154,7 @@ export const build = (text, { title = () => null, doc = document } = {}) => {
     if (x.k === 'item') {
       const { name, needs } = title(x.n) ?? {}
       if (!name) return words(x.c)
-      const a = go([name]); a.dataset.card = x.n; a.title = `#${x.n} ${name}`; return needs ? [a, ' ', el('span', ['Needs you'], 'need')] : [a]
+      const a = go(own ? words(x.c) : [name]); a.dataset.card = x.n; a.title = `#${x.n} ${name}`; return needs && !own ? [a, ' ', el('span', ['Needs you'], 'need')] : [a]
     }
     return [el({ b: 'b', i: 'em', s: 's' }[x.k], words(x.c))]
   })
@@ -173,8 +173,25 @@ export const build = (text, { title = () => null, doc = document } = {}) => {
     if (b.k === 'table') return el('div', [el('table', [el('thead', [el('tr', b.head.map((c, i) => cell('th', c, b.to[i])))]), el('tbody', b.rows.map(r => el('tr', r.map((c, i) => cell('td', c, b.to[i], b.head[i])))))])], `sheet t${Math.min(b.head.length, 6)}`)
     const x = el(b.k, b.l.map(l => { const c = l[0]?.k === 'p' && l[0].c[0]?.t?.match(/^\[([ xX])\]\s+/); if (!c) return el('li', inner(l)); const x = el('li', [svg(doc, c[1] === ' ' ? 'M8 3.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9' : 'M3.5 8.5l3 3 6-7', 16, c[1] === ' ' ? 'Open' : 'Done'), ...inner([{ k: 'p', c: [{ t: l[0].c[0].t.slice(c[0].length) }, ...l[0].c.slice(1)] }, ...l.slice(1)])], 'box'); return x })); if (b.from > 1) x.start = b.from; return x
   }
-  return parse(text).map(one)
+  return line ? words(inlined(text)) : parse(text).map(one)
 }
+const inlined = text => { made = odd = 0; try { return inline(text) } catch (e) { if (e !== HEAVY) throw e; return [{ t: text }] } }
+
+/* The same as HTML, for a card, which is drawn as text: `build` writes on this paper in place of a page. Every word and every value goes through `esc`. */
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), VOID = ['br', 'hr']
+const paper = say => {
+  const createElement = tag => {
+    const kids = [], at = {}, dataset = {}, cls = []
+    return {
+      dataset, append: (...l) => { kids.push(...l) }, setAttribute: (k, v) => { at[k] = v }, classList: { add: c => cls.push(c) },
+      set className(c) { cls.push(c) }, set title(v) { at.title = v }, set tabIndex(v) { at.tabindex = v }, set start(v) { at.start = v },
+      toString: () => `<${tag}${Object.entries({ ...cls.length && { class: cls.join(' ') }, ...at, ...Object.fromEntries(Object.entries(dataset).map(([k, v]) => [`data-${k}`, v])) }).map(([k, v]) => ` ${k}="${esc(v)}"`).join('')}>${VOID.includes(tag) ? '' : `${kids.map(x => typeof x === 'string' ? say(x) : x).join('')}</${tag}>`}`
+    }
+  }
+  return { createElement, createElementNS: (_, tag) => createElement(tag) }
+}
+/** `say` writes the words themselves, for the marks of a search; it must escape them. `title` as above. */
+export const html = (text, { title, say = esc, line } = {}) => build(text, { title, doc: paper(say), own: true, line }).map(x => typeof x === 'string' ? say(x) : x).join('')
 
 /** The same without any signs, in one line: for where there is room for a few words only. */
 export const flat = (text, title = () => null) => {

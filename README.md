@@ -22,6 +22,7 @@ When several bots work for you, their questions and results are spread over many
 - **Answer on the card.** Press one of the bot's answers. Your answer goes to the bot's chat.
 - **Answer several at once.** "Approve all" lists the open questions. A suggested answer is ticked for you only when the bot wrote that the task has no risk. Nothing is sent before you press Approve.
 - **Look before you say yes.** Pictures, GIFs and videos the bot attached show on the card. A video plays only when you press it.
+- **Open what the bot attached.** Web pages, PDFs, notes and other files stand under the status, the newest first. Press one to open it in the app your Mac uses for it.
 - **See how far it is.** An opened card shows how many steps are done and which step it is at, also above pictures and videos. Press that line to see all steps. When the bot wrote no steps, the card shows the last thing it wrote on the item.
 - **See who is working.** Each running agent has its own line with its running time. Agents that stopped or wait for you are marked. A bot that works in its own chat with no item open has a dashed card; press it to open that chat.
 - **Write to a bot.** Type a message in the panel and paste up to 6 pictures.
@@ -84,12 +85,12 @@ Orca asks you to approve full access, because the plugin runs its own program on
 | See agents (`agent:read`) | To refresh the cards when an agent starts, stops or asks something. |
 | Change workspaces (`workspace:write`) | To take you to the workspace of an agent you press, and back from the full page. |
 
-Orca's own list for the last one also names renaming workspaces and opening files. The plugin does neither. It hides one project from the sidebar: its own "Task cards" folder.
+Orca's own list for the last one also names renaming workspaces and opening files. The plugin does not use this permission for either. It hides one project from the sidebar: its own "Task cards" folder.
 
 With full access it also does this:
 
-- It opens the pictures and videos your bots attached, from Orca's attachments folder. It opens no other file in Orca's data folder.
-- It uses the macOS command `open` when you ask to see an item in Orca.
+- It opens the pictures, videos and other files your bots attached, from Orca's attachments folder. It opens no other file in Orca's data folder.
+- It uses the macOS command `open` when you ask to see an item in Orca, and when you press an attached file. A web page then opens in your browser, where its scripts can run. Files that could run as a program, and kinds it does not know, are only shown in Finder.
 
 ## What is stored on your computer
 

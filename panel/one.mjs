@@ -1,14 +1,15 @@
 // One task, opened: what it is, how it stands, what he has to answer, one picture of the work, and the rest under Details.
-// The look and the words are the approved design. No DOM; every text from outside goes through e(), hl() or rich().
+// The look and the words are the approved design. No DOM; every text from outside goes through e(), hl(), said() or note().
 import { answered, answerOf, closed, columnOf, explained, LEVELS, onIt, PRIORITIES, publicOf, returned, STAGES, STEPS, works } from './adapt.mjs'
 import { top } from './away.mjs'
 import { line, turn } from './chat.mjs'
 import { drafts } from './drafts.mjs'
+import { files, olderFiles } from './files.mjs'
 import { back, bar, beside, missing, under, windowed } from './frames.mjs'
 import { hands } from './handed.mjs'
 import { links, older } from './links.mjs'
 import { trail } from './trail.mjs'
-import { began, came, CROSS, cut, e, exact, goes, goesOut, halted, hl, isPublic, lacking, lastWords, lacks, long, many, nameOf, note, plain, POSES, rich, RISK, span, state, stamp, stepNow, there, thereSays, TICK, tile, time, toward, verdict, wants, fold } from './view.mjs'
+import { began, brief, came, CROSS, cut, e, exact, goes, goesOut, halted, hl, isPublic, lacking, lastWords, lacks, long, many, nameOf, note, plain, POSES, RISK, said, span, state, stamp, stepNow, there, thereSays, TICK, tile, time, toward, verdict, wants, fold } from './view.mjs'
 
 /* Each bot's picture: its mark and the ground behind the window, by its place among the bots. Five tones, light to deep. */
 const BOTS = [
@@ -47,7 +48,9 @@ const MEANS = { Public: 'This will be posted publicly.', 'Spends money': 'This s
 const sure = (t, d, i, picks, shown) => `<div class="sure" role="group" aria-label="Send this answer?">${!shown && isPublic(t) && t.question.text?.trim() ? `<div class="draft">${goesOut(t.question.text.trim())}</div>` : ''}<p class="o-say">Send this answer?</p><p>${picks.map(k => goes(d.options[k])).join('<br>')}</p>${t.risk?.length ? `<p class="s">${t.risk.map(r => MEANS[r] ?? `${e(r)}.`).join(' ')}</p>` : t.risk ? '' : '<p class="s">The bot did not write whether this is public, spends money or deletes anything.</p>'}<div class="o-acts"><button class="go1" data-yes="${i}">Send</button><button data-no="${i}">Cancel</button></div></div>`
 const inOrca = (t, m) => m.can.has('item.open') ? `<div class="o-acts"><button data-item="${t.n}">Open in Orca</button></div>` : `<p class="o-why">Answer in ${e(cut(t.bot, 40))}'s chat</p>`
 // A narrow panel draws no break, so a space stands before each.
-const lines = v => e(plain(v)).replace(/\n/g, ' <br class="wide">')
+const lines = (v, m) => said(v, m).replace(/<br>/g, ' <br class="wide">')
+/** What he is asked: a sentence stands as the heading it is; one with lines of its own is a text. */
+const ask = (v, m, s) => /\n/.test(v.trim()) ? `<div class="o-text">${note(v, m, s.q)}</div>` : `<p class="o-say">${said(v, m, s.q)}</p>`
 const answers = (t, m, s, d, i) => {
   const picks = s.conf?.[`${t.question.key}:${i}`]
   return `<div class="o-acts">${d.options.map((o, k) => `<button class="${o.suggested ? 'go1' : ''}${picks?.includes(k) ? ' on' : ''}"${d.multi ? ` aria-pressed="${!!picks?.includes(k)}"` : ''} data-ans="${i}" data-k="${k}"${o.detail ? ` title="${e(cut(o.detail, 300))}"` : ''}${m.can.has('approve') ? '' : ' disabled'}>${e(o.label)}${o.suggested ? '<small>Suggested</small>' : ''}</button>`).join('')}</div>`
@@ -57,7 +60,7 @@ const again = (t, m, s) => {
   const q = t.question
   if (!q || closed(t) || t.publicCut || t.publicBroken || !m.can.has('approve')) return ''
   const open = q.decisions.map((d, i) => ({ d, i })).filter(({ d, i }) => !d.poses && !answerOf(m, s, q.key, i)), x = open[0]
-  return !x ? '' : bar(plain(x.d.question), q.decisions.length > 1 || x.d.multi || lacks(t) || s.conf?.[`${q.key}:${x.i}`]?.length ? null : answers(t, m, s, x.d, x.i))
+  return !x ? '' : bar(brief(x.d.question), q.decisions.length > 1 || x.d.multi || lacks(t) || s.conf?.[`${q.key}:${x.i}`]?.length ? null : answers(t, m, s, x.d, x.i))
 }
 const asked = (t, m, s, shown, v, win) => {
   const q = t.question, whole = !!s.folds?.[`q-${q?.key}`]
@@ -66,29 +69,29 @@ const asked = (t, m, s, shown, v, win) => {
   // Where no buttons are shown, the options stand only in the text.
   const text = gone ? q?.text?.trim() : explained(q)
   // Without a reason of its own the bot's explanation stands there, unless it is already in the window.
-  const why = t.reason ? `<p class="o-why">${lines(t.reason)}</p>` : text && win && !t.publicCut ? `<div class="o-why brief">${note(text, s.q)}</div>` : text && !shown && !t.publicCut ? `<div class="o-why brief${whole ? '' : ' cut'}">${whole ? note(text, s.q) : hl(plain(text).replace(/^\s*>[ \t]?/gm, '').replace(/\s*\n\s*/g, ' '), s.q)}</div><button class="o-all" data-fold="q-${e(q.key)}" data-on="${whole ? '' : 1}" aria-expanded="${whole}">${whole ? 'Show less' : 'Show more'}</button>` : ''
+  const why = t.reason ? `<p class="o-why">${lines(t.reason, m)}</p>` : text && win && !t.publicCut ? `<div class="o-why brief">${note(text, m, s.q)}</div>` : text && !shown && !t.publicCut ? `<div class="o-why brief${whole ? '' : ' cut'}">${note(text, m, s.q)}</div><button class="o-all" data-fold="q-${e(q.key)}" data-on="${whole ? '' : 1}" aria-expanded="${whole}">${whole ? 'Show less' : 'Show more'}</button>` : ''
   const unseen = missing(t, m, v)
   const one = (d, i) => {
     const was = answerOf(m, s, q.key, i), picks = s.conf?.[`${q.key}:${i}`]
     const opts = answers(t, m, s, d, i)
-    return `<div class="qq"><p class="o-say">${hl(plain(d.question), s.q)}</p>${i ? '' : why + unseen}${was ? `${was.labels.length ? `<p class="o-why">${e(was.labels.join(', '))}</p>` : ''}<div class="o-acts">${state(was, t, i)}</div>` : d.poses ? `<p class="o-why">${d.options.map(goes).join('<br>')}</p><p class="lacks">${POSES}</p>` : gone ? '' : picks?.length ? (d.multi ? opts : '') + sure(t, d, i, picks, shown) : opts}</div>`
+    return `<div class="qq">${ask(d.question, m, s)}${i ? '' : why + unseen}${was ? `${was.labels.length ? `<p class="o-why">${e(was.labels.join(', '))}</p>` : ''}<div class="o-acts">${state(was, t, i)}</div>` : d.poses ? `<p class="o-why">${d.options.map(goes).join('<br>')}</p><p class="lacks">${POSES}</p>` : gone ? '' : picks?.length ? (d.multi ? opts : '') + sure(t, d, i, picks, shown) : opts}</div>`
   }
   const allow = t.agents.filter(a => a.allow).map(a => `<div class="qq"><p class="o-say">${wants(a)}</p><div class="o-acts"><button data-open="${e(a.id)}">Open the agent</button></div></div>`).join('')
   if (closed(t)) return allow
   const wrote = returned(t, m), mine = wrote ? `<div class="qq"><p class="o-why">You wrote: ${e(cut(wrote.text, 300))}</p><div class="o-acts"><span class="state ${wrote.state === 'answered' ? 'amber' : 'red'}"><span>${e(cut(wrote.back, 200))}.</span><button class="link" data-chat="${t.n}">Check chat</button></span></div></div>` : ''
   if (q && coming) return `${q.decisions.map(one).join('')}<p class="o-why">Loading the full text…</p>${allow}`
   if (q) return q.decisions.map(one).join('') + mine + (lacks(t) ? `<p class="lacks">${lacking(t)}</p>` : '') + (lacks(t) || !m.can.has('approve') || q.decisions.some(d => d.poses) ? inOrca(t, m) : '') + allow
-  return t.asks.map((x, i) => `<div class="qq"><p class="o-say">${hl(plain(x), s.q)}</p>${!i && t.reason ? `<p class="o-why">${lines(t.reason)}</p>` : ''}</div>`).join('') + mine + (t.asks.length ? inOrca(t, m) : '') + allow
+  return t.asks.map((x, i) => `<div class="qq">${ask(x, m, s)}${!i && t.reason ? `<p class="o-why">${lines(t.reason, m)}</p>` : ''}</div>`).join('') + mine + (t.asks.length ? inOrca(t, m) : '') + allow
 }
 const halts = t => { const a = columnOf(t) !== 'you' && t.agents.find(a => a.stuck); return a ? `<p class="o-why">${e(cut(plain(a.says?.trim() || a.title), 300))}</p><div class="o-acts"><button data-open="${e(a.id)}">Open the agent</button></div>` : '' }
 
 /* The window: the text for the public first, then before and after, then the steps. What is not written is not there. */
 /** The text character for character; what stands in backticks has a ground of its own and keeps them. */
 const words = text => exact(text).replace(/`[^`\n]+`/g, '<code>$&</code>')
-const publicText = t => {
+const publicText = (t, m) => {
   const own = publicOf(t), l = own.length ? own.map((text, i) => ({ label: `Text ${i + 1} of ${own.length}`, text })) : !t.question || t.publicBroken || t.publicCut || !isPublic(t) ? null : drafts(t.question.text)
   const body = l?.map(d => `<div>${l.length > 1 ? `<span class="s">${e(d.label)}</span>` : ''}${words(d.text)}</div>`).join('')
-  return body ? ['public', e(t.where ?? 'Public'), `${t.meaning ? `<p class="o-mean">${lines(t.meaning)}</p>` : ''}<div class="o-word${t.meaning ? '' : ' alone'}"><p class="s">${closed(t) ? 'Word for word' : 'Will be posted, word for word'}</p><div class="o-post">${body}</div></div>`] : null
+  return body ? ['public', e(t.where ?? 'Public'), `${t.meaning ? `<p class="o-mean">${lines(t.meaning, m)}</p>` : ''}<div class="o-word${t.meaning ? '' : ' alone'}"><p class="s">${closed(t) ? 'Word for word' : 'Will be posted, word for word'}</p><div class="o-post">${body}</div></div>`] : null
 }
 const half = (x, after) => `<div${after ? ' class="aft"' : ''}><span class="k">${e(x.text)}</span>${x.number ? `<b>${after ? TICK : ''}${e(x.number)}</b>` : ''}</div>`
 const SAID = { done: 'Done', now: 'Now', later: 'Later' }
@@ -123,13 +126,13 @@ const STEP = { new: 'Card made', planned: 'Not started', in_progress: 'In progre
 const part = (label, body) => body ? `<section><h3>${label}</h3>${body}</section>` : ''
 const some = (l, n, key, s, draw, cls = '') => { const to = s.more?.[key] ?? n; return l.length ? `<ul class="${cls}">${l.slice(0, to).map(draw).join('')}</ul>${l.length > to ? `<button class="o-all" data-more="${key}" data-to="${l.length}">Show all ${l.length}</button>` : ''}` : '' }
 /** His own words, the newest day first where each line has one. */
-const said = t => { const l = (t.said ?? '').split('\n').filter(x => x.trim()), at = x => { const d = /^(\d{1,2})-(\d{1,2})(?!\d)/.exec(x); return d ? d[1] * 100 + +d[2] : null }; return l.every(x => at(x) !== null) ? l.reverse().sort((a, b) => at(b) - at(a)) : l }
+const hisWords = t => { const l = (t.said ?? '').split('\n').filter(x => x.trim()), at = x => { const d = /^(\d{1,2})-(\d{1,2})(?!\d)/.exec(x); return d ? d[1] * 100 + +d[2] : null }; return l.every(x => at(x) !== null) ? l.reverse().sort((a, b) => at(b) - at(a)) : l }
 const past = (t, m, s) => {
   if (!t.past) return ''
   if (!s.past) return '<p class="s">Loading…</p>'
   if (!s.past.ok) return `<p class="red">Couldn't load: ${e(s.past.error)}</p>`
   const l = s.past.past, to = s.more?.past ?? 3, all = l.length + (s.past.left ?? 0)
-  return `<div class="o-rows">${l.slice(0, to).map(r => { const on = r.id === s.result, [says, color] = verdict(r); return `<button class="o-row" data-result="${e(r.id)}" aria-expanded="${on}"><span class="d">${stamp(r.at)}</span><span>${hl(cut(plain(r.subject || r.title), 300), s.q)}</span>${color === 'red' || says === 'Stopped' || r.told && !r.verdict || r.state === 'failed' && !r.verdict ? `<em class="${color}">${e(cut(says, 40))}</em>` : ''}</button>${on ? `<div class="body"><p class="s">${e(cut(r.title, 300))} · <span class="${color}">${e(cut(says, 40))}</span>${r.verdict?.why ? `: ${e(cut(plain(r.verdict.why), 500))}` : ''}</p>${rich((s.bodies?.[r.id] ?? r.body) || r.subject, s.q)}</div>` : ''}` }).join('')}</div>${all > Math.min(to, l.length) ? `<button class="o-all" data-more="past" data-to="${all}">Show all ${all}</button>` : ''}`
+  return `<div class="o-rows">${l.slice(0, to).map(r => { const on = r.id === s.result, [says, color] = verdict(r); return `<button class="o-row" data-result="${e(r.id)}" aria-expanded="${on}"><span class="d">${stamp(r.at)}</span><span>${hl(cut(plain(r.subject || r.title), 300), s.q)}</span>${color === 'red' || says === 'Stopped' || r.told && !r.verdict || r.state === 'failed' && !r.verdict ? `<em class="${color}">${e(cut(says, 40))}</em>` : ''}</button>${on ? `<div class="body"><p class="s">${e(cut(r.title, 300))} · <span class="${color}">${e(cut(says, 40))}</span>${r.verdict?.why ? `: ${e(cut(plain(r.verdict.why), 500))}` : ''}</p>${note((s.bodies?.[r.id] ?? r.body) || r.subject, m, s.q)}</div>` : ''}` }).join('')}</div>${all > Math.min(to, l.length) ? `<button class="o-all" data-more="past" data-to="${all}">Show all ${all}</button>` : ''}`
 }
 const check = s => (g, i) => {
   const [k, says] = CHECK[g.state] ?? CHECK.沒驗, on = !!s.folds?.[`chk-${i}`], body = `<span class="m">${{ p: TICK, f: CROSS }[k] ?? '<i></i>'}</span><span class="t">${hl(plain(g.text), s.q)}</span><span class="r">${says}</span>`
@@ -146,8 +149,8 @@ const about = (t, m, s, shown) => {
     ['Priority', closed(t) ? '' : `<select data-level="${t.n}" data-is="${level}" aria-label="Priority" title="${BY[t.byOwner ? 'owner' : t.priorityBy] ?? 'Priority'}">${level ? '' : '<option value="" disabled selected>Choose</option>'}${PRIORITIES.map(p => `<option value="${p}">${LEVELS[p]}</option>`).join('')}${t.priorityBy === 'owner' ? '<option value="bot">Let the bot decide</option>' : ''}</select>`],
     ['Stage', closed(t) ? '' : t.stage ? e(STEPS[t.stage] ?? t.stage) : ''],
     ['Now', t.now && shown ? `${hl(plain(t.now), s.q)}${t.nowAt ? ` <span class="s">${stamp(t.nowAt)}</span>` : ''}` : ''],
-    ['Waiting for', hl(plain(t.waitingFor), s.q)], ['Next', hl(plain(t.next), s.q)], ['Biggest gap', hl(plain(t.worst), s.q)], ['How it ended', hl(plain(t.closeNote), s.q)], ['Came out', e(m.goals?.tasks[t.n]?.outcome)],
-    ['Task', nameOf(t) === t.title ? '' : hl(t.title, s.q)], ['In Orca', nameOf(t) === t.name || t.name === t.title ? '' : hl(t.name, s.q)], ['Done when', hl(plain(t.doneMeans), s.q)],
+    ['Waiting for', hl(plain(t.waitingFor), s.q)], ['Next', hl(plain(t.next), s.q)], ['Biggest gap', hl(plain(t.worst), s.q)], ['How it ended', note(t.closeNote, m, s.q)], ['Came out', e(m.goals?.tasks[t.n]?.outcome)],
+    ['Task', nameOf(t) === t.title ? '' : hl(t.title, s.q)], ['In Orca', nameOf(t) === t.name || t.name === t.title ? '' : hl(t.name, s.q)], ['Done when', note(t.doneMeans, m, s.q)],
     ['Goal', e(goal)], ['Bot’s guess', hl(plain(t.guesses), s.q)], ['Changed', hl(plain(t.overturned?.replace(/^\d+（(.*)）$/, '$1')), s.q)]]
   return `<ul class="o-about">${rows.filter(r => r[1]).map(([k, v]) => `<li class="o-row"><span class="d">${k}</span><span>${v}</span></li>`).join('')}</ul>${m.can.has('item.open') ? `<button class="o-all" data-item="${t.n}">Open in Orca</button>` : ''}`
 }
@@ -159,14 +162,14 @@ const talk = (t, m, s) => {
 
 /** { html, ask, row }: the card, the line with its question and answers, and whether its pictures stand in a row under the text for the public. */
 export const one = (t, m, s, v = null) => {
-  const bot = BOTS[tile(m.board, t.botId)] ?? NOBODY, pub = publicText(t), shown = !!pub, plan = work(t), told = t.steps?.length ? null : trail(t, m, s, sentence(t, m), lastWords(t, m, s)), rest = plan ?? (pub ? null : told)
+  const bot = BOTS[tile(m.board, t.botId)] ?? NOBODY, pub = publicText(t, m), shown = !!pub, plan = work(t), told = t.steps?.length ? null : trail(t, m, s, sentence(t, m), lastWords(t, m, s)), rest = plan ?? (pub ? null : told)
   const inWin = !!v && !shown && !(s.swapped && rest), win = pub ?? (inWin || plan), ask = v ? again(t, m, s) : ''
   const box = pub ? [pub[0], pub[1], v ? beside(v, v.films, pub[2]) + under(t, m, v) : pub[2]] : inWin ? windowed(t, m, v, rest?.[1]) : v ? [rest[0], `<span>${rest[1]}</span>${back(v)}`, rest[2]] : rest
   const left = [stepsOf(t) ?? told, both(t)].filter(x => x && (pub || x[0] !== rest?.[0])), text = t.question?.text?.trim(), open = s.folds?.det ?? !!s.q?.trim()
-  const more = () => `${part('Older links', older(t, s))}${left.map(x => part(x[1], x[2])).join('')}${part(t.agents.some(works) ? `${many(t.agents.filter(works).length, 'agent')} working` : 'Agents', agents(t, m, s))}${part('You said', some(said(t), 2, 'd-said', s, x => `<li>${hl(x, s.q)}</li>`, 'o-said'))}${part('Checks', some(t.goals, 5, 'd-checks', s, check(s)))}${part('Past results', past(t, m, s))}${part('History', some(told && s.past?.trail ? [] : s.past?.history ?? [], 3, 'd-history', s, x => `<li class="o-row"><span class="d">${stamp(x.at)}</span><span>${STEP[x.to] ?? e(x.to)}</span></li>`))}
-${text && (t.reason || shown || explained(t.question) !== text) ? part('What the bot wrote', `<div class="long">${note(text, s.q)}</div>`) : ''}${s.past?.ok ? post(s.past.post, s) : ''}${part('About', about(t, m, s, !!win))}${t.talk.length ? `<div id="talk">${part(`Chat with ${e(cut(t.bot, 40))}`, talk(t, m, s))}</div>` : ''}`
+  const more = () => `${part('Older links', older(t, s))}${part('Older files', olderFiles(t, m, s))}${left.map(x => part(x[1], x[2])).join('')}${part(t.agents.some(works) ? `${many(t.agents.filter(works).length, 'agent')} working` : 'Agents', agents(t, m, s))}${part('You said', some(hisWords(t), 2, 'd-said', s, x => `<li>${hl(x, s.q)}</li>`, 'o-said'))}${part('Checks', some(t.goals, 5, 'd-checks', s, check(s)))}${part('Past results', past(t, m, s))}${part('History', some(told && s.past?.trail ? [] : s.past?.history ?? [], 3, 'd-history', s, x => `<li class="o-row"><span class="d">${stamp(x.at)}</span><span>${STEP[x.to] ?? e(x.to)}</span></li>`))}
+${text && (t.reason || shown || explained(t.question) !== text) ? part('What the bot wrote', `<div class="long">${note(text, m, s.q)}</div>`) : ''}${s.past?.ok ? post(s.past.post, s) : ''}${part('About', about(t, m, s, !!win))}${t.talk.length ? `<div id="talk">${part(`Chat with ${e(cut(t.bot, 40))}`, talk(t, m, s))}</div>` : ''}`
   return { ask, row: !!v && shown, html: `<div${v ? ' id="pictured"' : ''} class="one scroll ${box?.[0] ?? 'none'}${v ? ' has' : ''}" data-tile="${tile(m.board, t.botId)}"><div class="o-top"><button class="o-back" data-back>${BACK}Back</button>${top(t)}<span>${began(t, m.now, true)}#${t.n}</span>${ask.replace('>', ' hidden>')}</div>
-${m.told ? line(m.told, m) : ''}<div class="o-lead"><h2 id="t1">${hl(nameOf(t), s.q)}</h2>${t.what ? `<p class="o-what">${hl(plain(t.what), s.q)}</p>` : ''}${links(t, s)}${stands(t, m, s)}${progress(t, m, s, box?.[0] === 'steps', !!v)}${t.question ? '' : hands(t, m)}<div class="ask">${asked(t, m, s, shown, v, inWin)}</div>${halts(t)}</div>
+${m.told ? line(m.told, m) : ''}<div class="o-lead"><h2 id="t1">${hl(nameOf(t), s.q)}</h2>${t.what ? `<p class="o-what">${said(t.what, m, s.q)}</p>` : ''}${links(t, s)}${stands(t, m, s)}${progress(t, m, s, box?.[0] === 'steps', !!v)}${files(t, m, s)}${t.question ? '' : hands(t, m)}<div class="ask">${asked(t, m, s, shown, v, inWin)}</div>${halts(t)}</div>
 <div class="o-ground">${ground(bot[3])}${box ? `<div class="o-win"><div class="o-bar">${box[1]}</div>${inWin ? box[2] : `<div class="o-in">${box[2]}</div>`}</div>` : ''}</div>
 <p class="o-by">${mark(bot)}<b>${e(cut(t.bot, 40))}</b>${t.doing ? `<span>${hl(plain(t.doing), s.q)}</span>` : ''}</p>${came(t, m)}
 <div class="o-det"><button class="o-more" data-fold="det" data-on="${open ? '' : 1}" aria-expanded="${open}">Details${CHEV}</button>${open ? `<div class="o-in2">${more()}</div>` : ''}</div></div>` }

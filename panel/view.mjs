@@ -1,5 +1,5 @@
 // Board data in, HTML out. No DOM, so tests read what the owner would see.
-// Titles, comments and what agents say come from outside: every one goes through e(), hl() or rich().
+// Titles, comments and what agents say come from outside: every one goes through e(), hl() or note().
 // A task is in one section only. The list here is the side panel's; the full page (`s.place` is 'full') has its own in whole.mjs, and both open the same card. It is the approved design: one block for what needs him, tiles for what goes on, a row for each of the others.
 import { adapt, ANSWER, answered, answerOf, closed, COLUMNS, columnOf, columns, crewOf, DONE, handed, HOW, isStuck, left, LEVELS, PRIORITIES, search, STAGES, stateName, STEPS, isPublic, lacks, publicOf, returned, shut, tickOf, unanswered, withTalk, works } from './adapt.mjs'
 import { all as allAway, entry, swap, undo, view as away } from './away.mjs'
@@ -13,6 +13,7 @@ import { counted, over, seenOf } from './frames.mjs'
 import { hands } from './handed.mjs'
 import { heads, isRow, row, some as finished } from './rows.mjs'
 import { whole } from './whole.mjs'
+import { flat, html } from './md.mjs'
 
 export const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 export const cut = (s, max = 160) => { s = String(s ?? ''); return s.length > max ? [...s.slice(0, max * 2)].slice(0, max).join('') + '…' : s }
@@ -48,12 +49,16 @@ export const hl = (s, q) => {
     i = next[0] + next[1]
   }
 }
-// Agents write Markdown. In a sentence its signs are only noise; in a full text the bold parts are kept.
+// Agents write Markdown. In a sentence its signs are only noise; a full text is shown as it was written (`note`).
 export const plain = s => String(s ?? '').replace(/\*\*|`/g, '')
-export const rich = (s, q) => hl(String(s ?? '').replace(/`/g, '').replace(/^\|[-:| ]+\|\n?/gm, '').replace(/^\| *(.*?) *\|$/gm, (_, x) => x.replace(/ *\| */g, '　')), q).replace(/\*\*([^*\n<>]+)\*\*/g, '<b>$1</b>').replace(/^#{1,6} (.+)$/gm, '<b>$1</b>')
 
-/** An explanation whole. What is quoted in it stands apart by its line, not by the bare sign. */
-export const note = (text, q) => parts(text).list.map(x => { const l = x.lines.join('\n').trim(); return !l ? '' : x.kind === 'text' ? `<div>${rich(l, q)}</div>` : `<div class="quote">${rich(l, q)}</div>` }).join('')
+/** A text whole, with its lines, lists and links. A link to a task opens its card when that is on the board (`m`), else only its words are there. */
+const reads = (m, q) => ({ title: n => { const t = m.tasks.find(t => t.n === n); return t ? { name: nameOf(t) } : null }, say: x => hl(x, q) })
+export const note = (text, m, q) => text?.trim() ? `<div class="md">${html(text.trim(), reads(m, q))}</div>` : ''
+/** The same for a sentence, which stands in a line of its own. */
+export const said = (text, m, q) => text?.trim() ? html(text.trim(), { ...reads(m, q), line: true }) : ''
+/** The same in one line and without its signs, where there is room for a few words only. */
+export const brief = text => flat(text)
 /** The same with every character of it, for what goes out in public. */
 const asWritten = text => parts(text).list.map(x => { const l = x.lines.join('\n').replace(/^(?:[ \t]*\n)+|\s+$/g, ''); return !l ? '' : `<div${x.kind === 'text' ? '' : ' class="quote"'}>${exact(l)}</div>` }).join('')
 /** What goes out, word for word: every draft in it, or all of it when it is not certain which part that is. */
@@ -89,10 +94,10 @@ export const state = (x, t, i, gone = false) => {
   return say + (x.note && (['failed', 'unsure', 'cut'].includes(x.stage) || x.closed) ? `<span class="s">${e(cut(x.note, 200))}</span>` : '')
 }
 /** That there is something to look at before he answers. */
-const pics = t => t.question && t.pictures?.length ? ` <span class="s">${counted(t.pictures, t.picturesSay)}</span>` : ''
+const pics = t => { const n = (t.files ?? []).filter(f => f.asked).length, l = [t.question && t.pictures?.length ? counted(t.pictures, t.picturesSay) : '', n ? many(n, 'file') : ''].filter(Boolean); return l.length ? ` <span class="s">${l.join(', ')}</span>` : '' }
 const UNREAD = "Couldn't read the question. Open the card to see it in the chat."
 export const mineIs = (t, m, s) => {
-  const rest = left(t, m, s), q = t.question, asks = q ? rest.map(i => q.decisions[i].question) : closed(t) ? [] : t.asks, l = asks.map(x => e(cut(plain(x), 600)).trim() || UNREAD)
+  const rest = left(t, m, s), q = t.question, asks = q ? rest.map(i => q.decisions[i].question) : closed(t) ? [] : t.asks, l = asks.map(x => e(cut(brief(x), 600)).trim() || UNREAD)
   const back = q ? rest.map(i => answerOf(m, s, q.key, i)).find(x => x?.stage === 'cut') : null // answered, and then nothing came of it
   const wrote = returned(t, m)
   if (l.length) return `<p class="q">${l[0]}${l.length > 1 ? ` <span class="s">+${l.length - 1}</span>` : ''}${pics(t)}</p>${wrote ? `<p class="${wrote.state === 'answered' ? 'amber' : 'red'}">${e(cut(wrote.back, 200))}</p>` : ''}${back ? `<p class="${back.replied ? 'amber' : 'red'}">${e(cut(back.note ?? (back.replied ? 'The bot replied, but this is still open' : 'Sent, but not finished'), 200))}</p>` : ''}`
@@ -132,7 +137,7 @@ export const there = t => t.elsewhere.length && !closed(t) ? `<p class="there">$
 const sentence = (t, m, s) => {
   if (t.unheard) return t.unheard
   const step = t.now ? null : t.steps?.find(x => x.state === 'now')?.text
-  return plain(t.now ?? (step && !since({ ...t, now: step, nowAt: null }, m, s).unheard ? step : lastWords(t, m, s)?.text ?? ''))
+  return plain(t.now ?? (step && !since({ ...t, now: step, nowAt: null }, m, s).unheard ? step : brief(lastWords(t, m, s)?.text)))
 }
 /** What the bot said last, for a card whose bot wrote neither steps nor what it does now: { text, at }, else null. Under the same rule. */
 export const lastWords = (t, m, s) => t.words && !t.steps?.length && !t.now && !t.unheard && !since({ ...t, now: t.words.text, nowAt: t.words.at }, m, s).unheard ? t.words : null
@@ -196,7 +201,7 @@ const spent = (rows, s) => s.batch?.length ? !free(rows).length && !rows.some(r 
 const details = (key, t, s, m, ticked) => {
   const own = publicOf(t), text = t.publicCut ? null : own[0] ?? t.question.text?.trim(), on = !!text && (s.folds?.[`q-${key}`] ?? (ticked && isPublic(t))), l = own.length ? own : isPublic(t) && !t.publicBroken ? drafts(text) : null, whole = !!s.folds?.[`all-${key}`]
   const what = !l ? 'details' : l.length > 1 ? `${l.length} drafts` : 'draft', more = l && !t.public ? `<button class="link s" data-fold="all-${e(key)}" data-on="${whole ? '' : 1}" aria-expanded="${whole}">${whole ? `Show only the ${l.length > 1 ? 'drafts' : 'draft'}` : 'Show the whole explanation'}</button>` : ''
-  return `<div class="drafts"><span class="s">#${t.n} ${e(cut(nameOf(t), 60))}</span>${text ? `<button class="link" data-fold="q-${e(key)}" data-on="${on ? '' : 1}" aria-expanded="${on}">${on ? `Hide ${what}` : l ? `Show ${what}` : 'Details'}</button>` : ''}${m.can.has('item.open') ? `<button class="link" data-item="${t.n}">Open in Orca</button>` : ''}</div>${lacks(t) ? `<p class="lacks">${lacking(t)}</p>` : ''}${on ? `<div class="draft">${t.public ? `${t.meaning ? `<div>${e(plain(t.meaning))}</div>` : ''}${own.map((x, i) => `<div>${own.length > 1 ? `<span class="s">Text ${i + 1} of ${own.length}</span>` : ''}${exact(x)}</div>`).join('')}` : l && !whole ? goesOut(text) : isPublic(t) ? asWritten(text) : note(text)}${more}</div>` : ''}`
+  return `<div class="drafts"><span class="s">#${t.n} ${e(cut(nameOf(t), 60))}</span>${text ? `<button class="link" data-fold="q-${e(key)}" data-on="${on ? '' : 1}" aria-expanded="${on}">${on ? `Hide ${what}` : l ? `Show ${what}` : 'Details'}</button>` : ''}${m.can.has('item.open') ? `<button class="link" data-item="${t.n}">Open in Orca</button>` : ''}</div>${lacks(t) ? `<p class="lacks">${lacking(t)}</p>` : ''}${on ? `<div class="draft">${t.public ? `${t.meaning ? `<div>${e(plain(t.meaning))}</div>` : ''}${own.map((x, i) => `<div>${own.length > 1 ? `<span class="s">Text ${i + 1} of ${own.length}</span>` : ''}${exact(x)}</div>`).join('')}` : l && !whole ? goesOut(text) : isPublic(t) ? asWritten(text) : note(text, m)}${more}</div>` : ''}`
 }
 /** The pressed answer says itself what is picked; a line stands there only for what it does not say. */
 const says = (r, o, q, no) => {
@@ -213,8 +218,8 @@ export const list = (m, s) => {
     const q = r.d, closed1 = !r.was && shut(r.t, r.d), on = r.tick.on && r.tick.picks.length > 0, o = (r.was?.labels?.length ? r.was.labels.map(label => q.options.find(x => x.label === label) ?? { label }) : r.tick.picks.map(k => q.options[k])).filter(Boolean)
     return `<div class="row" data-row="${e(r.key)}">${closed1 ? '<i></i>' : `<button class="tick" role="checkbox" aria-checked="${r.was ? r.was.stage === 'sending' : on}" data-tick="${e(r.key)}" aria-label="${e(`Select ${cut(q.question, 200)}`)}"${r.was || !r.tick.picks.length ? ' disabled' : ''}></button>`}<p class="q">${e(q.question)}${pics(r.t)}</p>${tags(r.t)}${goesTo(r.t)}${says(r, o, q, closed1)}${r.was ? `<div class="opts">${state(r.was, r.t, r.i, r.gone)}</div>` : closed1 ? '' : `<div class="opts">${q.options.map((o, k) => `<button class="btn${r.tick.picks.includes(k) ? ' on' : ''}" aria-pressed="${r.tick.picks.includes(k)}" data-pick="${e(r.key)}" data-k="${k}">${e(o.label)}${o.suggested ? '<small>Suggested</small>' : ''}</button>`).join('')}</div>`}${details(r.key, r.t, s, m, on && !r.was)}</div>`
   }
-  const loose = none.map(({ t }) => `<div class="row"><i></i><p class="q">${e(cut(plain(t.asks[0]), 600))}</p>${tags(t)}<div class="a"><span>No answers to pick from. Open it to answer.</span></div><div class="drafts"><span class="s">#${t.n} ${e(cut(nameOf(t), 60))}</span>${m.can.has('item.open') ? `<button class="link" data-item="${t.n}">Open in Orca</button>` : ''}</div></div>`).join('')
-  const gone = later(m, s).map(({ t }) => { const l = t.question ? unanswered(t, m, s).map(i => t.question.decisions[i].question) : t.asks; return `<div class="row"><i></i><p class="q">${e(cut(plain(l[0]), 600))}${l.length > 1 ? ` <span class="s">+${l.length - 1}</span>` : ''}</p>${tags(t)}<div class="a"><span>In progress after your reply, so not part of Approve all.</span></div><div class="drafts"><span class="s">#${t.n} ${e(cut(nameOf(t), 60))}</span><button class="link" data-card="${t.n}">Open it to answer</button></div></div>` }).join('')
+  const loose = none.map(({ t }) => `<div class="row"><i></i><p class="q">${e(cut(brief(t.asks[0]), 600))}</p>${tags(t)}<div class="a"><span>No answers to pick from. Open it to answer.</span></div><div class="drafts"><span class="s">#${t.n} ${e(cut(nameOf(t), 60))}</span>${m.can.has('item.open') ? `<button class="link" data-item="${t.n}">Open in Orca</button>` : ''}</div></div>`).join('')
+  const gone = later(m, s).map(({ t }) => { const l = t.question ? unanswered(t, m, s).map(i => t.question.decisions[i].question) : t.asks; return `<div class="row"><i></i><p class="q">${e(cut(brief(l[0]), 600))}${l.length > 1 ? ` <span class="s">+${l.length - 1}</span>` : ''}</p>${tags(t)}<div class="a"><span>In progress after your reply, so not part of Approve all.</span></div><div class="drafts"><span class="s">#${t.n} ${e(cut(nameOf(t), 60))}</span><button class="link" data-card="${t.n}">Open it to answer</button></div></div>` }).join('')
   // The count and the two buttons stand over the rows and stay there while these move.
   return `<div class="pick" id="pick" role="group" aria-label="Approve all"><div class="foot"><span role="status">${stands[0].toUpperCase()}${stands.slice(1)}</span><button class="btn" data-list>${s.batch?.length || !left1.length ? 'Close' : 'Cancel'}</button>${left1.length ? `<button class="btn main" data-approve${n && !busy ? '' : ' disabled'}>Approve ${n}</button>` : ''}${why ? `<p class="why">${why}</p>` : ''}</div><div class="rows scroll">${s.batch?.length || !left1.length ? '' : '<p class="hint">Nothing is sent until you press Approve.</p>'}${rows.map(row).join('')}${loose}${gone}${rows.length || loose || gone ? '' : '<p class="empty">Nothing to approve</p>'}</div></div>`
 }
@@ -299,7 +304,7 @@ const VERDICT = { 過: ['Passed', 'green'], 退回: ['Sent back', 'red'], 沒過
 export const verdict = r => r.verdict ? VERDICT[r.verdict.state] ?? [r.verdict.state, 's'] : r.state === 'done' ? ['No review', 's'] : r.told ? [HOW.problem, r.taken ? 's' : 'red'] : r.state === 'failed' ? ['Failed', r.taken ? 's' : 'red'] : ['Stopped', 's']
 export const results = (p, m, s, key) => {
   const n = s.more?.[key] ?? 3, total = p.past.length + (p.left ?? 0), left = total - Math.min(n, p.past.length) // fewer than `n` may have been read
-  return p.past.slice(0, n).map(r => { const on = r.id === s.result, [says, color] = verdict(r), first = r.verdict?.why ?? r.first; return `<button class="r" data-result="${e(r.id)}" aria-expanded="${on}"><span>${hl(cut(r.title, 120), s.q)}</span><em class="${color}" title="${clock(r.at)}">${e(cut(says, 40))}</em>${first ? `<p>${hl(cut(plain(first)), s.q)}</p>` : ''}</button>${on ? `<div class="body">${rich((s.bodies?.[r.id] ?? r.body) || r.subject, s.q)}</div>` : ''}` }).join('')
+  return p.past.slice(0, n).map(r => { const on = r.id === s.result, [says, color] = verdict(r), first = r.verdict?.why ?? r.first; return `<button class="r" data-result="${e(r.id)}" aria-expanded="${on}"><span>${hl(cut(r.title, 120), s.q)}</span><em class="${color}" title="${clock(r.at)}">${e(cut(says, 40))}</em>${first ? `<p>${hl(cut(plain(first)), s.q)}</p>` : ''}</button>${on ? `<div class="body">${note((s.bodies?.[r.id] ?? r.body) || r.subject, m, s.q)}</div>` : ''}` }).join('')
     + (left > 0 ? `<button class="link s more" data-more="${key}" data-to="${n + 20}">Show ${left} more</button>` : '')
 }
 export const long = (v, q) => v ? `<p class="long">${hl(plain(v), q)}</p>` : ''
@@ -310,7 +315,7 @@ export const atOnce = t => t.risk?.length === 0
 const LIVE = ['status', 'stage', 'priority', 'priorityBy', 'agents', 'handedTo', 'botWorking', 'past', 'last', 'news', 'at', 'moved', 'short', 'now', 'nowAt', 'risk', 'asks', 'askId', 'replied', 'bot', 'botId', 'waitingFor', 'archived', 'byOwner', 'todo', 'waits', 'result', 'outside']
 const same = (a = [], b = []) => a.length === b.length && a.every((p, i) => p.id === b[i].id)
 // What he reads before he answers belongs to the question he answers: when that is another one by now, all of it is from the newer board.
-const full = (b, n, c) => c?.n === n ? { ...b, cards: b.cards.map(x => x.n !== n || x.question && (x.question.key !== c.question?.key || c.publicCut) ? x : { ...c, name: x.name, ...Object.fromEntries(LIVE.map(k => [k, x[k]])), started: x.started ?? c.started, question: x.question && c.question, ...closed(x) ? {} : { pictures: x.pictures, picturesSay: same(x.pictures, c.pictures) ? c.picturesSay : x.picturesSay } }) } : b // the board's own words may be cut
+const full = (b, n, c) => c?.n === n ? { ...b, cards: b.cards.map(x => x.n !== n || x.question && (x.question.key !== c.question?.key || c.publicCut) ? x : { ...c, name: x.name, ...Object.fromEntries(LIVE.map(k => [k, x[k]])), started: x.started ?? c.started, question: x.question && c.question, ...closed(x) ? {} : { files: x.files, pictures: x.pictures, picturesSay: same(x.pictures, c.pictures) ? c.picturesSay : x.picturesSay } }) } : b // the board's own words may be cut
 
 /** What is in a message box, and whether it is still not known if that arrived. */
 const boxed = (s, k) => ({ d: s.drafts?.[k], lost: s.sent?.[k]?.held ? s.sent[k] : null })
