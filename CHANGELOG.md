@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.1
+
+- In Approve all, a question leaves the list once it is sent. The others stay, also those on the same card.
+- One that could not be sent stays, with the reason.
+- The list closes by itself when nothing is left to answer or check.
+
 ## 0.15.0
 
 Works right after you install it. Nothing to set up, and nothing to tell your bots.

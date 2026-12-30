@@ -147,6 +147,8 @@ const warn = (old, c, b) => {
   notice.replaceChildren(line, go)
 }
 const unsent = bot => { const d = s.drafts[boxKey(bot)]; return !!d && (!!d.text.trim() || !!d.pics?.length) }
+// Which rows the Approve all list had when it was last drawn, and when one last left it.
+let listed = [], leftAt = -Infinity
 const draw = () => {
   const b = s.board?.ok ? s.board : s.seen
   s.wide = broad.matches
@@ -160,6 +162,10 @@ const draw = () => {
   if (s.chat === 'card' && s.open === null) s.chat = null
   if (s.open === null) s.full = false
   const p = shown = page({ ...s, place, now: Date.now() })
+  if (p.spent) return listOver(p.sent)
+  const inList = p.rows?.map(r => r.key) ?? []
+  if (s.list && listed.some(k => !inList.includes(k))) leftAt = performance.now()
+  listed = inList
   if (!p.full) s.full = false
   if ($('detail').hidden !== !p.detail) $('detail').hidden = !p.detail
   for (const [id, k] of [['bots'], ['sum'], ['who'], ['goals'], ['told'], ['top'], ['ways'], ['cards'], ['info', 'detail'], ['full'], ['list'], ['own'], ['note']]) if ($(id)) put(id, p[k ?? id] ?? '')
@@ -507,6 +513,7 @@ const approve = async rows => {
   const since = Date.now(), cards = new Map(), put = (l, x) => { for (const r of l) s.asking[r.key] = { ...s.asking[r.key], ...x } }
   rows = rows.filter(r => r.picks.length && !['sending', 'sent', 'approved', 'unsure', 'cut'].includes(s.asking[r.key]?.stage))
   if (!rows.length) return
+  if (s.list) s.batch = [...(s.batch ?? []).filter(b => !rows.some(r => r.key === b.key)), ...rows]
   for (const r of rows) {
     s.redo.delete(r.key); s.tries.set(r.key, r); delete s.conf[r.key]
     const c = cards.get(r.t.question.key) ?? { n: r.t.n, key: r.t.question.key, answers: [], rows: [] }
@@ -530,6 +537,14 @@ const approve = async rows => {
 }
 const cardOf = n => shown.one?.n === n ? shown.one : shown.rows?.find(r => r.t.n === n)?.t
 const showList = on => { s.list = on; if (!on) s.batch = null; draw(); if (on) $('pick')?.querySelector('.tick:not(:disabled)')?.focus({ preventScroll: true }) }
+/** Nothing is left in the list: it shuts by itself, says for a moment what was sent, and he is back where what still needs him begins. */
+const listOver = sent => {
+  const near = !!$('pick') && byNeeds(), idle = !document.activeElement || document.activeElement === document.body || !!$('pick')?.contains(document.activeElement)
+  s.list = false; s.batch = null
+  if (sent) say(`${sent} sent to ${sent === 1 ? 'its bot' : 'bots'}`); else draw()
+  if (near) toNeeds()
+  if (idle) document.querySelector('.head [data-list]')?.focus({ preventScroll: true })
+}
 /* The chat over the page. It opens from a message box, which goes on being the same box, only at the foot of it. */
 const roomOf = () => s.chat && $(s.chat === 'card' ? 'own' : 'list'), logOf = () => roomOf()?.querySelector('.log')
 const openChat = (chat, at = null) => {
@@ -649,9 +664,11 @@ document.addEventListener('click', async ev => {
   const d = t.dataset
   // What he agrees to must be his own press: not a script's, and not the second half of a double click, which lands on what the first one brought.
   if (HAND.some(k => k in d) && (!ev.isTrusted || ev.detail > 1)) return
+  // A row that was sent has just gone and the next one stands where it was: this press may have been meant for the first.
+  if (t.closest('.rows') && HAND.some(k => k in d) && performance.now() - leftAt < 500) return
   if (d.tick) { const r = shown.rows.find(r => r.key === d.tick); if (r && !r.was && r.tick.picks.length) { s.ticks.set(r.key, { picks: r.tick.picks, on: !r.tick.on, hand: true }); draw() } return }
   if (d.pick) { const r = shown.rows.find(r => r.key === d.pick), k = Number(d.k); if (r && !r.was) { const had = r.tick.picks, picks = !r.d.multi ? [k] : had.includes(k) ? had.filter(x => x !== k) : [...had, k].sort((a, b) => a - b); s.ticks.set(r.key, { picks, on: r.tick.on && picks.length > 0, hand: true }); draw() } return }
-  if ('approve' in d) { const rows = shown.rows.filter(r => !r.was && !r.gone && r.tick.on && r.tick.picks.length).map(r => ({ key: r.key, t: r.t, i: r.i, d: r.d, picks: r.tick.picks, hand: r.tick.hand })); s.batch = [...(s.batch ?? []).filter(b => !rows.some(r => r.key === b.key)), ...rows]; void approve(rows); return }
+  if ('approve' in d) { const rows = shown.rows.filter(r => !r.was && !r.gone && r.tick.on && r.tick.picks.length).map(r => ({ key: r.key, t: r.t, i: r.i, d: r.d, picks: r.tick.picks, hand: r.tick.hand })); void approve(rows); return }
   if (d.ans || d.yes || d.no) {
     const c = shown.one, i = Number(d.ans ?? d.yes ?? d.no), key = `${c?.question?.key}:${i}`, q = c?.question?.decisions[i]
     if (!q) return
