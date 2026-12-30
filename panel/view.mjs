@@ -1,11 +1,11 @@
 // Board data in, HTML out. No DOM, so tests read what the owner would see.
 // Titles, comments and what agents say come from outside: every one goes through e(), hl() or rich().
 // A task is in one section only. The list here is the side panel's; the full page (`s.place` is 'full') has its own in whole.mjs, and both open the same card. It is the approved design: one block for what needs him, tiles for what goes on, a row for each of the others.
-import { adapt, ANSWER, answered, answerOf, closed, COLUMNS, columnOf, columns, crewOf, DONE, handed, HOW, isStuck, left, LEVELS, PRIORITIES, search, STAGES, stateName, STEPS, isPublic, lacks, publicOf, returned, shut, tickOf, withTalk, works } from './adapt.mjs'
+import { adapt, ANSWER, answered, answerOf, closed, COLUMNS, columnOf, columns, crewOf, DONE, handed, HOW, isStuck, left, LEVELS, PRIORITIES, search, STAGES, stateName, STEPS, isPublic, lacks, publicOf, returned, shut, tickOf, unanswered, withTalk, works } from './adapt.mjs'
 import { all as allAway, entry, swap, undo, view as away } from './away.mjs'
 import { calls, line, room } from './chat.mjs'
 import { alone, busy, itemless } from './busy.mjs'
-import { boxKey } from './keep.mjs'
+import { boxKey, stale } from './keep.mjs'
 import { drafts, parts } from './drafts.mjs'
 import { first as firstRun, hint, isNew } from './empty.mjs'
 import { one } from './one.mjs'
@@ -102,8 +102,11 @@ export const mineIs = (t, m, s) => {
 /** The bot's "Ready for your OK", written before he answered, is over once he has: then it says how far his answer came. "Approved" only when Orca's record has it. */
 const WAITS = /\b(?:your (?:ok|okay|yes|approval|answer|decision|go-ahead|reply|choice|call|sign-?off|permission|confirmation)|needs? you|(?:wait(?:s|ing)?|ready) (?:for|on) you|up to you|you (?:to )?(?:decide|approve|choose|pick|confirm|answer))\b|等\s*(?:你|主人|owner)|待你|(?:你|主人)(?:來)?(?:同意|決定|確認|點頭|答應|回覆|選)/i
 // `unheard`, not `after`: that is the bot's own 改後.
-const AFTER = { approved: 'Approved. No update from the bot yet.', sent: 'Sent to bot. No update from it yet.' }
+const AFTER = { approved: 'Approved. No update from the bot yet.', sent: 'Sent to bot. No update from it yet.', sending: 'Sending to bot…' }
+const stillOpen = n => n === 1 ? '1 question is still open.' : `${n} questions are still open.`
 const since = (t, m, s) => {
+  if (t.handed === 'busy') return { ...t, now: null, nowAt: null, unheard: stillOpen(t.question ? left(t, m, s).length : t.asks.length) }
+  if (t.handed === 'sending') return { ...t, now: null, nowAt: null, unheard: AFTER.sending }
   if (t.handed) return { ...t, now: null, nowAt: null, unheard: AFTER[m.answers.find(x => x.n === t.n && x.event === t.question?.event)?.stage] ?? AFTER.sent }
   if (!t.now || !WAITS.test(t.now) || columnOf(t) === 'you' && !answered(t, m, s)) return t
   const x = m.answers.find(x => x.n === t.n && ['approved', 'sent', 'unsure', 'cut'].includes(x.stage) && x.at >= (t.nowAt ?? 0)) // the newest is first
@@ -125,18 +128,20 @@ export const lines = (agents, bot, key, m, s) => {
 export const thereSays = t => { const l = (says, on) => on.length ? [`${says} ${on.map(n => `#${n}`).join(', ')}`] : []; return [...l('Being done in', t.elsewhere.filter(n => !t.rested.includes(n))), ...l('Its agent is on', t.rested)].join('. ') }
 /** No ring and no time: that agent is counted on the other card. */
 export const there = t => t.elsewhere.length && !closed(t) ? `<p class="there">${thereSays(t)}</p>` : ''
-/** The one sentence of a card: what the bot wrote it does now, else the step it is at, else nothing. What came of his own answer goes first, and a step that still asks him after he answered is not shown. */
+/** The one sentence of a card: what the bot wrote it does now, else the step it is at, else what it said last, else nothing. What came of his own answer goes first, and a step that still asks him after he answered is not shown. */
 const sentence = (t, m, s) => {
   if (t.unheard) return t.unheard
   const step = t.now ? null : t.steps?.find(x => x.state === 'now')?.text
-  return plain(t.now ?? (step && !since({ ...t, now: step, nowAt: null }, m, s).unheard ? step : ''))
+  return plain(t.now ?? (step && !since({ ...t, now: step, nowAt: null }, m, s).unheard ? step : lastWords(t, m, s)?.text ?? ''))
 }
+/** What the bot said last, for a card whose bot wrote neither steps nor what it does now: { text, at }, else null. Under the same rule. */
+export const lastWords = (t, m, s) => t.words && !t.steps?.length && !t.now && !t.unheard && !since({ ...t, now: t.words.text, nowAt: t.words.at }, m, s).unheard ? t.words : null
 /** The step it is at, under the same rule. */
 export const stepNow = (t, m, s) => { const x = t.steps?.find(x => x.state === 'now')?.text; return x && !(WAITS.test(x) && since({ ...t, now: x, nowAt: null }, m, s).unheard) ? plain(x) : '' }
-const line1 = text => text ? `<p class="says" title="${e(cut(text, 1000))}">${e(cut(text, 300))}</p>` : ''
+export const line1 = text => text ? `<p class="says" title="${e(cut(text, 1000))}">${e(cut(text, 300))}</p>` : ''
 const card = (t, m, s) => {
   if (isRow(t)) return row(t, m, s)
-  const k = columnOf(t), crew = lines(t.agents, t.bot, `ags-${t.n}`, m, s) + there(t), hand = hands(t)
+  const k = columnOf(t), crew = lines(t.agents, t.bot, `ags-${t.n}`, m, s) + there(t), hand = hands(t, m)
   const body = k === 'you' ? mineIs(t, m, s) + crew + hand : t.handed ? line1(t.unheard) + crew + hand : crew + hand + (crew || t.handedTo.some(h => h.on) ? '' : line1(sentence(t, m, s))) + alone(t, m)
   return `<div class="card${s.open === t.n ? ' open' : ''}${m.moved(t) ? ' moved' : ''}" data-t="${t.n}">${open(t, k === 'do' ? began(t, m.now) : '')}${who(t, m)}${body}${came(t, m)}</div>`
 }
@@ -174,11 +179,12 @@ export { isPublic, lacks }
 export const lacking = t => t.publicBroken ? `${LACKS}. The bot must write this card again.` : LACKS
 const LACKS = 'Full text not available here'
 export const POSES = 'This text reads like your own consent, so it cannot be answered here. Use Open in Orca.'
-/** The cards it asks about. One he answered keeps its rows until Orca closes the question, though it has left Needs you; one he only wrote about has none. */
+/** The cards it asks about: those in Needs you. One that has left it keeps the rows he answered until Orca closes the question; what is still open on it is no row, so it cannot be ticked here, and the list says so (`later`). */
 const rowCards = (m, s) => m.shown.asking.filter(({ t }) => t && (!t.handed || t.question?.decisions.some((_, i) => answerOf(m, s, t.question.key, i))))
+const later = (m, s) => m.shown.asking.filter(({ t }) => t?.handed && (t.question ? unanswered(t, m, s).length : t.asks.length))
 /** Every row the list has: the questions still open, then those he answered since he opened it, which Orca may already have closed. */
 export const rowsOf = (m, s) => {
-  const rows = rowCards(m, s).flatMap(({ t }) => t?.question ? t.question.decisions.map((d, i) => ({ t, i, d, key: `${t.question.key}:${i}`, was: answerOf(m, s, t.question.key, i), tick: tickOf(t, i, s) })) : [])
+  const rows = rowCards(m, s).flatMap(({ t }) => t?.question ? t.question.decisions.map((d, i) => ({ t, i, d, key: `${t.question.key}:${i}`, was: answerOf(m, s, t.question.key, i), tick: tickOf(t, i, s) })).filter(r => !t.handed || r.was) : [])
   return [...rows, ...(s.batch ?? []).filter(b => !rows.some(r => r.key === b.key)).map(b => ({ ...b, gone: true, was: answerOf(m, s, b.t.question.key, b.i) ?? { stage: 'sent' }, tick: { picks: b.picks, on: true, hand: true } }))]
 }
 const details = (key, t, s, m, ticked) => {
@@ -201,8 +207,9 @@ export const list = (m, s) => {
     return `<div class="row" data-row="${e(r.key)}">${closed1 ? '<i></i>' : `<button class="tick" role="checkbox" aria-checked="${r.was ? DONE.includes(r.was.stage) || r.was.stage === 'sending' : on}" data-tick="${e(r.key)}" aria-label="${e(`Select ${cut(q.question, 200)}`)}"${r.was || !r.tick.picks.length ? ' disabled' : ''}></button>`}<p class="q">${e(q.question)}${pics(r.t)}</p>${tags(r.t)}${goesTo(r.t)}${says(r, o, q, closed1)}${r.was ? `<div class="opts">${state(r.was, r.t, r.i, r.gone)}</div>` : closed1 ? '' : `<div class="opts">${q.options.map((o, k) => `<button class="btn${r.tick.picks.includes(k) ? ' on' : ''}" aria-pressed="${r.tick.picks.includes(k)}" data-pick="${e(r.key)}" data-k="${k}">${e(o.label)}${o.suggested ? '<small>Suggested</small>' : ''}</button>`).join('')}</div>`}${details(r.key, r.t, s, m, on && !r.was)}</div>`
   }
   const loose = none.map(({ t }) => `<div class="row"><i></i><p class="q">${e(cut(plain(t.asks[0]), 600))}</p>${tags(t)}<div class="a"><span>No answers to pick from. Open it to answer.</span></div><div class="drafts"><span class="s">#${t.n} ${e(cut(nameOf(t), 60))}</span>${m.can.has('item.open') ? `<button class="link" data-item="${t.n}">Open in Orca</button>` : ''}</div></div>`).join('')
+  const gone = later(m, s).map(({ t }) => { const l = t.question ? unanswered(t, m, s).map(i => t.question.decisions[i].question) : t.asks; return `<div class="row"><i></i><p class="q">${e(cut(plain(l[0]), 600))}${l.length > 1 ? ` <span class="s">+${l.length - 1}</span>` : ''}</p>${tags(t)}<div class="a"><span>In progress after your reply, so not part of Approve all.</span></div><div class="drafts"><span class="s">#${t.n} ${e(cut(nameOf(t), 60))}</span><button class="link" data-card="${t.n}">Open it to answer</button></div></div>` }).join('')
   // The count and the two buttons stand over the rows and stay there while these move.
-  return `<div class="pick" id="pick" role="group" aria-label="Approve all"><div class="foot"><span role="status">${sent || bad ? `${sent} sent to bots${bad ? `, ${bad} couldn't send` : ''}` : `${n} of ${free.length} selected`}</span><button class="btn" data-list>${sent ? 'Close' : 'Cancel'}</button><button class="btn main" data-approve${n && !busy ? '' : ' disabled'}>Approve ${n}</button>${why ? `<p class="why">${why}</p>` : ''}</div><div class="rows scroll"><p class="hint">Nothing is sent until you press Approve.</p>${rows.map(row).join('')}${loose}${rows.length || loose ? '' : '<p class="empty">Nothing to approve</p>'}</div></div>`
+  return `<div class="pick" id="pick" role="group" aria-label="Approve all"><div class="foot"><span role="status">${sent || bad ? `${sent} sent to bots${bad ? `, ${bad} couldn't send` : ''}` : `${n} of ${free.length} selected`}</span><button class="btn" data-list>${sent ? 'Close' : 'Cancel'}</button><button class="btn main" data-approve${n && !busy ? '' : ' disabled'}>Approve ${n}</button>${why ? `<p class="why">${why}</p>` : ''}</div><div class="rows scroll"><p class="hint">Nothing is sent until you press Approve.</p>${rows.map(row).join('')}${loose}${gone}${rows.length || loose || gone ? '' : '<p class="empty">Nothing to approve</p>'}</div></div>`
 }
 
 /* The sections */
@@ -293,7 +300,7 @@ export const long = (v, q) => v ? `<p class="long">${hl(plain(v), q)}</p>` : ''
 export const atOnce = t => t.risk?.length === 0
 
 /** The open card's long texts come with its past results; what moves comes from the newer board. */
-const LIVE = ['status', 'stage', 'priority', 'priorityBy', 'agents', 'handedTo', 'botWorking', 'past', 'last', 'news', 'at', 'moved', 'short', 'now', 'nowAt', 'risk', 'asks', 'bot', 'botId', 'waitingFor', 'archived', 'byOwner', 'todo', 'waits', 'result', 'outside']
+const LIVE = ['status', 'stage', 'priority', 'priorityBy', 'agents', 'handedTo', 'botWorking', 'past', 'last', 'news', 'at', 'moved', 'short', 'now', 'nowAt', 'risk', 'asks', 'askId', 'replied', 'bot', 'botId', 'waitingFor', 'archived', 'byOwner', 'todo', 'waits', 'result', 'outside']
 const same = (a = [], b = []) => a.length === b.length && a.every((p, i) => p.id === b[i].id)
 // What he reads before he answers belongs to the question he answers: when that is another one by now, all of it is from the newer board.
 const full = (b, n, c) => c?.n === n ? { ...b, cards: b.cards.map(x => x.n !== n || x.question && (x.question.key !== c.question?.key || c.publicCut) ? x : { ...c, name: x.name, ...Object.fromEntries(LIVE.map(k => [k, x[k]])), started: x.started ?? c.started, question: x.question && c.question, ...closed(x) ? {} : { pictures: x.pictures, picturesSay: same(x.pictures, c.pictures) ? c.picturesSay : x.picturesSay } }) } : b // the board's own words may be cut
@@ -322,5 +329,5 @@ export const page = s => {
   const back = some1 ? `<p class="only"><span>Only ${chosen(s.f).map(k => e(cut(k === 'goal' ? `“${m.goals?.list.find(g => g.id === s.f.goal)?.text ?? 'a goal that is gone'}”` : k === 'priority' ? `${LABEL.priority(s.f[k])} priority` : LABEL[k](s.f[k]), 60))).join(', ')}</span>${away ? `<b>${away}</b>` : ''}<button class="link" data-all title="Esc">Show all</button></p>` : ''
   const pics = t && seenOf(t, s), opened = t ? one(t, m, s, pics) : null
   const big = s.place === 'full', n = last.bots?.length ?? 0
-  return { bots: big && n ? many(n, 'bot') : '', sum: big ? whole.sum(m) : sum(m, s), who: big ? whole.rail(m, s) : crewList(m, s), goals: aims(m, s), top: top + back, can: m.can.has('say') && !!s.say?.bot, told: m.told && s.chat !== 'list' ? line(m.told, m) : '', old: !board.ok, cards: s.q?.trim() ? found(m, s) : big ? whole.home(m, s) : home(m, s), ways: s.finding ? ways(m, s) : '', detail: opened?.html ?? '', pics, row: opened?.row ?? false, full: s.full && pics ? over(t, m, pics, opened.ask) : '', list: s.chat === 'list' && s.say?.bot ? room(m, { bot: s.say.bot, ...boxed(s, boxKey(s.say.bot)), newer: s.newer }) : '', own: s.chat === 'card' && t ? room(m, { n: t.n, bot: t.botId, ...boxed(s, boxKey(t.botId, t.n)), left: leftOn(s, t), newer: s.newer }) : '', asks: t ? { bot: t.bot, botId: t.botId } : null, rows: s.list ? rowsOf(m, s) : [], done: doneOf(m), needs: m.shown.cols.you.map(({ t, a }) => t ? `t${t.n}` : `a${a.id}`), one: t, names: calls(m.tasks), note }
+  return { bots: big && n ? many(n, 'bot') : '', sum: big ? whole.sum(m) : sum(m, s), who: big ? whole.rail(m, s) : crewList(m, s), goals: aims(m, s), top: top + back, can: m.can.has('say') && !!s.say?.bot, told: m.told && s.chat !== 'list' ? line(m.told, m) : '', old: !board.ok, cards: s.q?.trim() ? found(m, s) : big ? whole.home(m, s) : home(m, s), ways: s.finding ? ways(m, s) : '', detail: opened?.html ?? '', pics, row: opened?.row ?? false, full: s.full && pics ? over(t, m, pics, opened.ask) : '', list: s.chat === 'list' && s.say?.bot ? room(m, { bot: s.say.bot, ...boxed(s, boxKey(s.say.bot)), newer: s.newer }) : '', own: s.chat === 'card' && t ? room(m, { n: t.n, bot: t.botId, ...boxed(s, boxKey(t.botId, t.n)), left: leftOn(s, t), old: stale(s.drafts?.[boxKey(t.botId, t.n)], t), newer: s.newer }) : '', asks: t ? { bot: t.bot, botId: t.botId } : null, rows: s.list ? rowsOf(m, s) : [], done: doneOf(m), needs: m.shown.cols.you.map(({ t, a }) => t ? `t${t.n}` : `a${a.id}`), one: t, names: calls(m.tasks), note }
 }

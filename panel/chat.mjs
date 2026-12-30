@@ -25,7 +25,7 @@ const inBox = (m, x) => [boxKey(x.bot), boxKey(x.bot, x.n ?? null)].some(k => m.
 /** How far it came, under his own words. Only `again: true` is certain that the bot did not get it; else he is not offered to say it twice. */
 const came = (x, m) => {
   if (x.kind === 'answer') return `${x.stage === 'approved' ? TICK : ''}${STAGE[x.stage] ?? ''}`
-  const link = m.s?.sent?.[linkKey(x.id)], own = x.n == null ? null : m.tasks.find(t => t.n === x.n), can = m.can.has('say') && x.kind !== 'lesson' // that one is sent again from its own page
+  const link = m.s?.sent?.[linkKey(x.id)], own = x.n == null ? null : m.tasks.find(t => t.n === x.n), can = m.can.has('say')
   // It was said to one bot. When the card has another one now, that one does not get it from here.
   const press = (what, says) => !can ? '' : own && own.botId !== x.bot ? `<span>#${x.n} is with ${e(cut(own.bot, 40))} now.</span>` : `<button class="link" data-${what}="${e(x.id)}">${says}</button>`
   if (link) return link.held ? `<span class="amber">${UNSURE}</span>${press('anyway', ANYWAY)}` : 'Sending'
@@ -43,13 +43,13 @@ export const between = (m, { n = null, bot }) => m.said.filter(x => (n === null 
 /** One that never arrived and that he sent again since: it stands there once, and is not offered a third time. */
 const again = (m, x) => x.state === 'failed' && x.again === true && newer(m, x)
 /** The whole screen but for the message box, which is the page's own and is only put at its foot (chat.css). `d` is what is in that box. */
-export const room = (m, { n = null, bot, d = null, lost = null, left = [], newer = false }) => {
+export const room = (m, { n = null, bot, d = null, lost = null, left = [], old: late = null, newer = false }) => {
   const l = between(m, { n, bot }).filter(x => !(d?.error && x.state === 'failed' && x.again && x.text === d.text.trim())), // what is back in the box is said there
      t = n === null ? null : m.tasks.find(t => t.n === n), name = m.botName(bot)
   let last = null
   const rows = l.map(x => { const to = day(x.at, m.now), sep = to !== last ? `<p class="s day">${to}</p>` : ''; last = to; return sep + turn(x, m, n === null) }).join('')
   const way = lost && l.find(x => alike(x, lost) && x.at >= lost.since - 1e4)
-  const wrong = d?.sending || way?.sending ? '<p class="s wrong">Sending</p>' : lost ? `<div class="wrong"><div>${way ? '' : `<span class="amber">${UNSURE}</span>`}<p class="s">Your message is still in the box. Enter does not send it twice.</p></div>${m.can.has('say') ? `<button class="btn" data-anyway>${ANYWAY}</button>` : ''}</div>` : d?.error ? `<div class="wrong">${CROSS}<div>Not sent. Your message is still in the box.<p class="s">${e(cut(d.error, 300))}</p></div><button class="btn" data-resend>Try again</button></div>` : d?.bad ? `<div class="wrong">${CROSS}<div>${e(cut(d.bad, 300))}</div></div>` : ''
+  const wrong = d?.sending || way?.sending ? '<p class="s wrong">Sending</p>' : lost ? `<div class="wrong"><div>${way ? '' : `<span class="amber">${UNSURE}</span>`}<p class="s">Your message is still in the box. Enter does not send it twice.</p></div>${m.can.has('say') ? `<button class="btn" data-anyway>${ANYWAY}</button>` : ''}</div>` : d?.error && !late ? `<div class="wrong">${CROSS}<div>Not sent. Your message is still in the box.<p class="s">${e(cut(d.error, 300))}</p></div><button class="btn" data-resend>Try again</button></div>` : d?.bad ? `<div class="wrong">${CROSS}<div>${e(cut(d.bad, 300))}</div></div>` : ''
   const old = left.map(x => `<div class="wrong">${CROSS}<div>Not sent. You wrote this for ${e(cut(m.botName(x.bot), 40))}, who had this task before.<p class="s">${e(cut(x.text, 300))}${x.pics ? ` (${x.pics} ${x.pics === 1 ? 'picture' : 'pictures'})` : ''}</p></div><button class="btn" data-bring="${e(x.key)}">Put it in the box</button></div>`).join('')
   return `<header>${t ? '' : face(m.board, bot)}<h2 id="${t ? 'rc' : 'rl'}">${e(cut(t ? nameOf(t) : name, 120))}</h2>${t ? `<span class="s">#${t.n}</span>` : ''}${newer ? '<button class="link newer" data-newer>New reply</button>' : ''}<button class="shut" data-shut title="Close (Esc)">Close${CROSS}</button></header><div class="log scroll" tabindex="0" role="log" aria-label="Conversation"><div class="talk">${rows}${old}${wrong}</div></div>`
 }

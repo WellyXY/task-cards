@@ -1,4 +1,4 @@
-// When the list was last read, with a button that reads it now, and the hint after an install or update. Both stand in elements of their own, made here.
+// When the list was last read, with a button that reads it now. It stands in an element of its own, made here.
 // There is no timer here: app.mjs draws them with everything else, and once a second with the running times.
 import { ran } from './view.mjs'
 
@@ -17,17 +17,4 @@ export const freshness = ({ s, again }) => {
     if (words.textContent !== text) words.textContent = text
     if (button.ariaDisabled !== String(busy)) button.ariaDisabled = String(busy) // not `disabled`, which would take the keyboard from it
   }
-}
-
-/** In the side panel, until he closes it: the key, as orca-plugin.json has it, and where the full page is. */
-export const hinted = async ({ ask, mac, say }) => {
-  const r = await ask('hint.get', undefined, 5000)
-  if (!r.ok || !r.show) return
-  const close = make('button', { type: 'button', className: 'btn', textContent: 'Got it' }), key = mac && r.key?.replace('Alt', 'Option')
-  const box = make('div', { id: 'hint', className: 'L' }, make('div', {},
-    ...key ? [make('p', {}, 'Press ', make('b', { textContent: key }), ' to expand or shrink Task Cards.')] : [],
-    make('p', { className: 'in-menu', textContent: 'For the full page, press “…” at the top, then Open full page.' }), make('p', { className: 'on-top', textContent: 'For the full page, press the arrows at the top right.' })), close)
-  box.setAttribute('role', 'note')
-  document.querySelector('header').after(box)
-  close.addEventListener('click', async () => { box.remove(); const r = await ask('hint.shut', undefined, 5000); if (!r.ok) say(`The hint will come back: ${r.error}`) })
 }

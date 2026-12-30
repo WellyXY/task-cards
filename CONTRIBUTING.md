@@ -31,14 +31,15 @@ To see edits as you save them, load your clone under **Settings → Plugins → 
 
 ## Check your change
 
-Run these two checks in your clone:
+Run these three checks in your clone. The last one needs Node.js 22 or later:
 
 ```sh
 orca plugin validate .
 orca plugin check .
+node --test test/*.test.mjs
 ```
 
-The first checks the manifest and the files it names. The second checks that the files of the full page load. This repository has no automated tests yet, so also try your change in Orca, in the side panel and on the full page.
+The first checks the manifest and the files it names. The second checks that the files of the full page load. The third runs the tests. They do not cover everything, so also try your change in Orca, in the side panel and on the full page.
 
 ## Open a pull request
 

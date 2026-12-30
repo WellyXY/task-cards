@@ -1,13 +1,11 @@
 import { aim, answerOf, closed, named, questions } from './adapt.mjs'
-import { ASK } from './empty.mjs'
-import { boxKey, linkKey, movable, pack, parcel, settle, unchanged, unpack, unparcel } from './keep.mjs'
+import { begin, boxKey, follow, join, linkKey, movable, pack, parcel, settle, stale, unchanged, unpack, unparcel } from './keep.mjs'
 import { looks } from './look.mjs'
 import { sees } from './see.mjs'
-import { freshness, hinted } from './fresh.mjs'
+import { freshness } from './fresh.mjs'
 import { build } from './md.mjs'
 import { patch } from './patch.mjs'
 import { inside, shots } from './shots.mjs'
-import { teach } from './teach.mjs'
 import { atOnce, page, nameOf, ran } from './view.mjs'
 
 const s = { board: null, seen: null, open: null, past: null, result: null, bodies: {}, q: '', f: {}, finding: false, folds: {}, more: {}, pasts: {}, loose: null, can: [], reading: false, note: null, held: {}, mine: [], hushed: new Set(), drafts: {}, picked: {}, sent: {}, moved: {}, whose: {}, say: null, latest: null, spoke: new Set(), wide: true, chat: null, newer: false, seeing: {}, swapped: false, full: false, arch: false, undo: null,
@@ -41,9 +39,11 @@ const pager = () => scrolls($('cards')) ? $('cards') : frame($('cards'))
 // A card that is moved starts its ring again, and a new ring starts at the top. All count from the same moment, so none jumps.
 const together = () => { for (const a of document.getAnimations()) if (a.animationName === 'turn' && a.startTime !== 0) a.startTime = 0 }
 // Tiles stand two in a row, so one card that comes or goes moves others, and the browser then follows whichever it picked. Here most of the cards he
-// sees whole stay where they are (`overflow-anchor` is off in list.css).
+// sees whole stay where they are (`overflow-anchor` is off in list.css and full.css).
 const hold = root => {
-  const { top, bottom } = root.getBoundingClientRect(), was = [...root.querySelectorAll('[data-t]')].map(x => [x, x.getBoundingClientRect()]).filter(([, r]) => r.top >= top + 48 && r.bottom <= bottom).map(([x, r]) => [x.dataset.t, r.top])
+  const { top, bottom } = root.getBoundingClientRect(), from = top + (root.id === 'cards' ? 48 : 0)
+  const near = [...root.querySelectorAll('[data-t]')].map(x => [x, x.getBoundingClientRect()]).filter(([, r]) => r.bottom > from && r.top < bottom), whole = near.filter(([, r]) => r.top >= from && r.bottom <= bottom)
+  const was = (whole.length ? whole : near).map(([x, r]) => [x.dataset.t, r.top])
   return () => {
     const n = new Map()
     for (const [t, y] of was) { const x = root.querySelector(`[data-t="${CSS.escape(t)}"]`); if (x) { const by = Math.round(x.getBoundingClientRect().top - y); n.set(by, (n.get(by) ?? 0) + 1) } }
@@ -61,6 +61,12 @@ const under = () => {
   const y = x.getBoundingClientRect().top
   return () => { if (x.isConnected) frame(x).scrollTop += x.getBoundingClientRect().top - y }
 }
+/** What scrolls stays where it is for him: the list, or on the full page each column that scrolls by itself. */
+const still = root => {
+  const mine = under(), box = mine && frame(document.elementFromPoint(hand.x, hand.y).closest('#cards [data-t]'))
+  const l = [root, ...root.querySelectorAll('.list')].filter(x => x !== box && x.scrollTop > 0 && scrolls(x)).map(hold)
+  return () => { mine?.(); for (const f of l) f() }
+}
 // How long each agent runs counts on by itself: only the text that changes is written, the list is not drawn again.
 const tick = () => { for (const x of all('[data-since]')) { const t = ran(Date.now() - x.dataset.since); if (x.textContent !== t) x.textContent = t } freshly() }
 // Only what is different is changed, so a press, a scroll or a selection in the middle of it goes on.
@@ -68,7 +74,7 @@ const put = (id, html) => {
   if (drawn[id] === html) return
   drawn[id] = html
   const root = $(id), had = document.activeElement, inside = had !== root && root.contains(had)
-  const back = id !== 'cards' ? null : under() ?? (place === 'side' && root.scrollTop > 0 ? hold(root) : null)
+  const back = id !== 'cards' ? null : still(root)
   patch(root, html)
   tick()
   if (root.hidden !== !html) root.hidden = !html
@@ -102,7 +108,9 @@ const openCard = () => s.open === null ? null : (s.board?.ok ? s.board : s.seen)
 const BOX = { text: { key: () => boxKey(s.say?.bot), form: 'say', error: 'oops' }, words: { key: () => { const c = openCard(); return c ? boxKey(c.botId, c.n) : null }, form: 'write', error: 'fail' } }
 const draft = k => s.drafts[k] ??= { text: '', error: null, sending: false }
 const showing = {}
-const swap = () => { for (const id in BOX) { const k = BOX[id].key(); if (showing[id] === k) continue; showing[id] = k; $(id).value = s.drafts[k]?.text ?? '' } }
+const swap = () => { for (const id in BOX) { const k = BOX[id].key(); if (showing[id] === k) continue; showing[id] = k; if (id === 'words' && k) follow(s, openCard()); fill(id) } }
+// Only what is different is written: writing in a box moves his cursor and ends a word that is being composed.
+const fill = id => { const text = s.drafts[showing[id]]?.text ?? ''; if ($(id).value !== text) $(id).value = text }
 // Writing what is already there counts as a change for whoever watches the page, so it is not done.
 const set = (x, k, v) => { if (x[k] !== v) x[k] = v }
 const flag = (x, k, on) => { if (x.classList.contains(k) !== !!on) x.classList.toggle(k, !!on) }
@@ -118,12 +126,25 @@ const box = (b, t) => {
   if (s.chat === 'list') set($('text'), 'placeholder', `Message ${b.bots.find(x => x.id === bot)?.name ?? ''}, or paste a picture`)
   if (t) { set($('words'), 'placeholder', `Message ${t.bot}${s.chat === 'card' ? ', or paste a picture' : ''}`); set($('words'), 'ariaLabel', `Message ${t.bot} about this task`) }
   for (const id in BOX) {
-    const { key, form, error } = BOX[id], d = s.drafts[key()]
-    set($(error), 'textContent', d?.error ? `Couldn't send, your message is still here: ${d.error}` : d?.bad ?? (s.sent[key()]?.held && !s.chat ? 'May not have arrived. Click the box to see what you can do.' : ''))
+    const { key, form, error } = BOX[id], d = s.drafts[key()], c = id === 'words' && openCard(), old = c && !s.sent[key()] ? stale(d, c) : null
+    if (c) warn(old, c, b)
+    set($(error), 'textContent', old ? '' : d?.error ? `Couldn't send, your message is still here: ${d.error}` : d?.bad ?? (s.sent[key()]?.held && !s.chat ? 'May not have arrived. Click the box to see what you can do.' : ''))
     pics.strip(strips[id], d?.pics)
     flag($(form), 'busy', !!d?.sending || !!s.sent[key()] && !s.sent[key()].held)
-    flag($(form), 'ready', !!d && (!!d.text.trim() || !!d.pics?.length))
+    flag($(form), 'ready', !!d && !old && (!!d.text.trim() || !!d.pics?.length))
   }
+}
+/** Over his words, while they are not for the bot or the question that is there now: who would get them, and the one button that sends them. */
+const warn = (old, c, b) => {
+  const cut = x => x.length > 40 ? `${x.slice(0, 40)}…` : x, to = cut(c.bot), was = old?.bot && cut(b.bots.find(x => x.id === old.bot)?.name ?? 'another bot'), key = old ? JSON.stringify([to, was, old.ask]) : ''
+  if (notice.dataset.is === key) return
+  notice.dataset.is = key; notice.hidden = !old
+  if (!old) return notice.replaceChildren()
+  const line = document.createElement('p'), head = document.createElement('b'), go = document.createElement('button')
+  head.textContent = was ? `This now goes to ${to}${old.ask ? ', and there is a new question' : ''}.` : 'There is a new question on this card.'
+  line.append(head, ` ${was ? `You wrote it for ${was}.` : 'You wrote this before it.'}${old.ask ? ' It will not count as an answer.' : ''} Enter does not send it.`)
+  go.type = 'button'; go.className = 'btn'; go.dataset.sure = ''; go.textContent = was ? `Send to ${to}` : 'Send as a message'
+  notice.replaceChildren(line, go)
 }
 const unsent = bot => { const d = s.drafts[boxKey(bot)]; return !!d && (!!d.text.trim() || !!d.pics?.length) }
 const draw = () => {
@@ -176,6 +197,7 @@ const freshly = freshness({ s, again: () => load(true) })
 /* The pictures over his words. The row stands in the form, before the box; the page itself has nothing of it. */
 const pics = shots({ s, ask, draft, draw }), strips = {}
 for (const id in BOX) { const x = strips[id] = document.createElement('div'); x.className = 'pics'; x.hidden = true; $(id).before(x) }
+const notice = document.createElement('div'); notice.className = 'hold'; notice.hidden = true; notice.setAttribute('role', 'status'); strips.words.before(notice)
 /* The answers. `view` leaves an empty place with the id of each; the words go in here, as elements and text nodes. A long one of which the list had only the beginning is read whole. */
 const full = {}, wants = new Set()
 /** The newest message; when it is taller than the place, its beginning, with his own words above it. */
@@ -217,10 +239,23 @@ const written = () => {
 let wanted = null, returned = false
 // A worker that cannot keep it says so at the first question, and is not asked again.
 let keeping = false, kept = '', timer = null
+// Where his cursor is in a message box, and whether he is in it (`on`), so that both are there again after a reload.
+let caret = null
+const noted = () => { const x = document.activeElement; if (!BOX[x?.id] || !document.hasFocus()) return; caret = { id: x.id, from: x.selectionStart, to: x.selectionEnd, on: true, when: Date.now() }; keep() }
+const unfocused = () => { if (caret?.on) { caret = { ...caret, on: false }; keep() } }
+document.addEventListener('selectionchange', noted); addEventListener('blur', unfocused)
+let comeBack = null
+/** Once, with the first board: his cursor, and the keyboard only when he was typing a moment ago and has not gone elsewhere. */
+const resume = () => {
+  const c = comeBack; comeBack = null
+  if (!c || $(c.id).value.length < c.to || s.chat !== (c.id === 'words' ? 'card' : 'list')) return
+  $(c.id).setSelectionRange(c.from, c.to)
+  if (c.on && Date.now() - c.when < 6e4 && onShow() && document.activeElement === document.body) $(c.id).focus({ preventScroll: true })
+}
 const save = async () => {
   clearTimeout(timer); timer = null
   if (!keeping) return
-  const view = { ...pack(s, Date.now()), list: rest, needs: shown.needs, came: [...s.came].filter(k => shown.needs?.includes(k)), sat: Object.entries(sat), scroll: { ...scrolled(everything()), ...wanted } }, text = JSON.stringify(view)
+  const view = { ...pack(s, Date.now()), list: rest, needs: shown.needs, came: [...s.came].filter(k => shown.needs?.includes(k)), sat: Object.entries(sat), caret, scroll: { ...scrolled(everything()), ...wanted } }, text = JSON.stringify(view)
   if (text === kept) return
   kept = text
   const r = await ask('view.save', { at: place, view }, 3000)
@@ -241,6 +276,8 @@ const recall = async () => {
   Object.assign(s, unpack(r.view))
   needed = Array.isArray(r.view.needs) ? r.view.needs : null; s.came = new Set(Array.isArray(r.view.came) ? r.view.came : [])
   if (came.view) { const { open, chat } = unparcel(s, came.view); if (open !== s.open) { s.result = null; r.view.scroll = {}; if (s.open !== null) r.view.list = r.view.sat = null } Object.assign(s, { open, chat }) }
+  const c = r.view.caret
+  if (!came.view && BOX[c?.id] && [c.from, c.to, c.when].every(Number.isInteger)) comeBack = caret = { id: c.id, from: c.from, to: c.to, on: c.on === true, when: c.when }
   $('q').value = s.q
   want = s.more.past ?? 0
   swap()
@@ -251,7 +288,7 @@ const recall = async () => {
 }
 /* The full page and the side panel: one key and one button to go from each to the other. */
 const other = place === 'full' ? 'side' : 'full'
-const refill = () => { swap(); for (const id in BOX) { const text = s.drafts[showing[id]]?.text ?? ''; if ($(id).value !== text) $(id).value = text } }
+const refill = () => { swap(); for (const id in BOX) fill(id) }
 // Orca may hold a page he cannot see, one of another tab too: what comes along is for the one he looks at.
 const onShow = () => innerWidth > 0 && !document.hidden
 let crossing = false, late = false
@@ -297,7 +334,7 @@ const settled = b => {
   if (returned && b.ok) { returned = false; if (s.open !== null && !b.cards.some(c => c.n === s.open)) { s.open = s.result = null; wanted = rest; rest = null; swap() } }
   if (!b.talk || !Object.keys(s.sent).length) return
   if (settle(s, b.talk, Date.now())) setTimeout(load, 1500)
-  for (const id in BOX) { const text = s.drafts[showing[id]]?.text ?? ''; if ($(id).value !== text) $(id).value = text }
+  delete showing.words; swap(); for (const id in BOX) fill(id)
 }
 // A card that went to another bot says so for half an hour. When it was his own words that did it, he is shown the card; else nothing moves under his eyes.
 const HIS = 6e5, SHOWS = 18e5
@@ -341,6 +378,7 @@ const take = b => {
   // A new question is never put above what he sees without a sign, nor is he brought back into the middle of the questions.
   if (had && fresh(had)) bring(); else if (b.ok && needed && !s.list && (fresh(needed) || s.open === null && byNeeds())) toNeeds()
   if (b.ok) needed = null
+  if (b.ok && comeBack) resume()
   const x = his.length && s.open === null && document.querySelector(`#cards [data-t="${his[0]}"]`)
   if (seen(x)) { wanted = null; reveal(x, true) }
 } // only 'board.get' says what the worker can do
@@ -407,9 +445,10 @@ grows.observe($('say')); grows.observe($('write'))
 for (const ev of ['pointermove', 'keydown', 'wheel']) addEventListener(ev, touch, { passive: true })
 document.addEventListener('visibilitychange', () => { if (!document.hidden) touch() })
 // The words leave the box only once they are sent.
-const send = async (n, bot, text, ids = [], anyway = false) => {
-  const r = await ask('say', { n, bot, text, ...ids.length ? { pics: ids } : {}, ...anyway && { anyway: true } })
-  if (r.ok) { const x = { id: r.id, n, bot, text, ...ids.length ? { pics: ids } : {}, at: Date.now(), state: 'sent', reply: null, changed: null, ...!r.open && { mine: true } }; s.mine = [x, ...s.mine].slice(0, 20); s.latest = r.id; s.spoke.add(r.id); if (r.open) void ask('say.went', { id: r.id }, 150000).then(w => { if (w.ok && !w.open) { x.mine = true; x.at = Date.now(); draw() } }) }
+/** `about.ask` is the question he sees on that card; the worker sends nothing when it is another one by then. `about.before`: he wrote it before that question. */
+const send = async (n, bot, text, ids = [], anyway = false, about = {}) => {
+  const r = await ask('say', { n, bot, text, ...ids.length ? { pics: ids } : {}, ...anyway && { anyway: true }, ...n !== null && { ask: about.ask ?? null }, ...about.before && { before: true } })
+  if (r.ok) { const x = { id: r.id, n, bot, text, ...ids.length ? { pics: ids } : {}, at: Date.now(), state: 'sent', reply: null, changed: null, ...about.before && { before: true }, ...r.open ? !about.before && { going: true } : { mine: true } }; s.mine = [x, ...s.mine].slice(0, 20); s.latest = r.id; s.spoke.add(r.id); if (r.open) void ask('say.went', { id: r.id }, 150000).then(w => { delete x.going; if (w.ok && !w.open) { x.mine = true; x.at = Date.now() } else for (const b of [s.board, s.seen]) for (const y of b?.talk ?? []) if (y.id === r.id) delete y.going; draw() }) }
   return r
 }
 // While the page goes, what it asked for may fail only because it goes. That says nothing about the bot, so the words stay
@@ -420,39 +459,41 @@ addEventListener('pagehide', () => { leaving = true })
 addEventListener('pageshow', () => { leaving = false; if (!unsure.size) return; for (const d of unsure) d.sending = false; unsure.clear(); void load() })
 /** Whether nobody can say how a send went: then it is neither sent nor not sent. */
 const open = r => !!(r.threw || r.ok && r.open || r.unsure)
-const speak = async (id, anyway = false) => {
+const speak = async (id, anyway = false, sure = false) => {
   const box = BOX[id].key()
   if (box === null) return
   const d = draft(box), text = d.text.trim(), t = id === 'words' && openCard(), was = s.sent[box], stuck = !!was?.held && unchanged(d, was), { n, bot } = t ? { n: t.n, bot: t.botId } : id === 'text' ? s.say ?? {} : {}
+  const old = t ? stale(d, t) : null, about = { ask: t?.askId, before: !!old?.ask }
+  if (old && !stuck && !sure) return // the reason and the button stand over his words
   if (!text && !d.pics?.length || !bot || d.sending || was && !(was.held && (!stuck || anyway))) { if (stuck) toNew(); return } // the reason stands at the end of the chat
-  d.sending = true; d.error = d.bad = null
+  d.sending = about.before ? 'before' : true; d.error = d.bad = null; if (t) d.to = bot
   const had = [...d.pics ?? []]
   draw()
   const got = await pics.ready(had)
   if (got.error) { d.sending = false; d.error = got.error; draw(); return }
-  s.sent[box] = { text, said: text, since: Date.now(), n, bot, pics: got.ids }
+  s.sent[box] = { text, said: text, since: Date.now(), n, bot, pics: got.ids, ...t && d.ask && { ask: d.ask }, ...about.before && { before: true } }
   // Kept as sent before it is sent: if the page goes now, the words must not be in the box when he comes back.
   await Promise.race([save(), new Promise(r => setTimeout(r, 500))])
-  const r = await send(n, bot, text, got.ids, anyway)
+  const r = await send(n, bot, text, got.ids, anyway, about)
   // Nobody knows yet whether the bot got them, or only the plugin's answer got lost. They stay in the box, which does not send them again; `settle` takes them out, or says that they did not go.
   if (!leaving && open(r)) { d.sending = false; s.sent[box].held = true; if (r.unsure && r.at) s.sent[box].since = r.at; draw(); void save(); void load(); return }
   if (leaving && !r.ok) { if (d.text.trim() === text) d.text = ''; d.pics = d.pics?.filter(p => !had.includes(p)); unsure.add(d); return }
   d.sending = false
   delete s.sent[box]
-  if (r.ok) { d.pics = d.pics?.filter(p => !had.includes(p)); if (d.text.trim() === text) { d.text = ''; if (d === s.drafts[BOX[id].key()]) $(id).value = '' } } else d.error = r.error
+  if (r.ok) { d.pics = d.pics?.filter(p => !had.includes(p)); if (d.text.trim() === text) { d.text = ''; if (d === s.drafts[BOX[id].key()]) $(id).value = '' } } else { d.error = r.error; delete showing[id] }
   draw()
   void save()
-  if (r.ok) void load()
+  void load() // one that was refused may have another bot or question now
 }
 
 /** One from the chat again, to the bot it was said to. What holds for the box holds here: while nobody knows how it went, it is not offered as if it had failed. */
 const resend = async (x, anyway) => {
   const k = linkKey(x.id), was = s.sent[k]
   if (was && !(was.held && anyway)) return
-  const l = s.sent[k] = { text: x.text, said: x.text, since: Date.now(), n: x.n ?? null, bot: x.bot, ...x.pics && { pics: x.pics }, going: true }
+  const l = s.sent[k] = { text: x.text, said: x.text, since: Date.now(), n: x.n ?? null, bot: x.bot, ...x.pics && { pics: x.pics }, going: true, ...x.old && { before: true } }
   draw()
   await Promise.race([save(), new Promise(r => setTimeout(r, 500))])
-  const r = await send(x.n, x.bot, x.text, x.pics, anyway)
+  const r = await send(x.n ?? null, x.bot, x.text, x.pics, anyway, { ask: (s.board?.ok ? s.board : s.seen)?.cards.find(c => c.n === x.n)?.askId, before: x.old === true })
   delete l.going
   if (open(r)) { l.held = true; if (r.unsure && r.at) l.since = r.at } else { delete s.sent[k]; if (r.ok) s.hushed.add(x.id); else say(`Still couldn't send: ${r.error}`) }
   draw()
@@ -602,7 +643,7 @@ const tools = on => { const x = document.querySelector('[data-tools]'); if ((x.a
 document.addEventListener('click', async ev => {
   tools(!!ev.target.closest('[data-tools]') && !$('extra').classList.contains('on'))
   const num = talking && ev.target.closest('[data-ref]')
-  if (num) { const x = $(last ?? 'text'), a = x.selectionStart, word = `${a && !/\s$/.test(x.value.slice(0, a)) ? ' ' : ''}#${num.dataset.ref} `; x.setRangeText(word, a, x.selectionEnd, 'end'); draft(BOX[x.id].key()).text = x.value; x.focus(); draw(); return }
+  if (num) { const x = $(last ?? 'text'), a = x.selectionStart, word = `${a && !/\s$/.test(x.value.slice(0, a)) ? ' ' : ''}#${num.dataset.ref} `; x.setRangeText(word, a, x.selectionEnd, 'end'); if (x.id === 'words' && openCard()) begin(draft(BOX[x.id].key()), openCard()); draft(BOX[x.id].key()).text = x.value; x.focus(); draw(); return }
   const t = ev.target.closest('button,[role=link]') ?? ev.target.closest('.tip')?.closest('.card').querySelector('.nm') // a text with a tip of its own opens its card too
   if (!t) { if (s.list && s.wide && !ev.target.closest('.pick')) showList(false); return }
   const d = t.dataset
@@ -648,6 +689,7 @@ document.addEventListener('click', async ev => {
   else if (d.talk) { if (s.open !== null && s.open !== Number(d.home)) leave(); if (s.open === null) s.picked.list = d.bot; openChat(s.open === null ? 'list' : 'card') }
   else if ('shut' in d) shutChat()
   else if ('newer' in d) toNew()
+  else if ('sure' in d) { if (!ev.isTrusted || ev.detail > 1) return; $('words').focus({ preventScroll: true }); void speak('words', false, true) }
   else if ('resend' in d) void speak(s.chat === 'card' ? 'words' : 'text')
   // Orca asks him before it opens an address; it must be called inside the click itself.
   else if (d.web) { try { const r = await orca.shell.openExternal(d.web); if (r?.reason === 'consent-unavailable') say("Couldn't open it: Orca could not ask you while its window is hidden") } catch (e) { say(`Couldn't open it: ${e?.message ?? e}`) } }
@@ -664,7 +706,7 @@ document.addEventListener('click', async ev => {
   else if (d.bring) {
     // Only his own press gives the new bot what he wrote for the one before.
     const c = openCard(), had = s.drafts[d.bring]; if (!c || !had) return
-    const to = draft(boxKey(c.botId, c.n)); to.text = [to.text, had.text].filter(x => x.trim()).join('\n'); if (had.pics?.length) to.pics = [...to.pics ?? [], ...had.pics]
+    const to = draft(boxKey(c.botId, c.n)); Object.assign(to, join(to, { ...had, to: c.botId }, c.botId)); to.text = [to.text, had.text].filter(x => x.trim()).join('\n'); if (had.pics?.length) to.pics = [...to.pics ?? [], ...had.pics]
     delete s.drafts[d.bring]; $('words').value = to.text; draw(); $('words').focus({ preventScroll: true })
   }
   else if ('full' in d || 'shrink' in d) void cross()
@@ -677,13 +719,6 @@ document.addEventListener('click', async ev => {
     const done = document.execCommand('copy')
     box.remove()
     say(done ? 'Post copied.' : "Couldn't copy. Select the text yourself.")
-  }
-  else if ('copyAsk' in d) {
-    const box = document.body.appendChild(Object.assign(document.createElement('textarea'), { value: ASK }))
-    box.select() // as above
-    const done = document.execCommand('copy')
-    box.remove(); t.focus({ preventScroll: true })
-    say(done ? 'Copied. Paste it to your bot.' : "Couldn't copy. Select the text yourself.")
   }
   else if (d.item) { const r = await ask('item.open', { n: Number(d.item) }); say(r.ok ? 'Opened in Orca.' : `Couldn't open it: ${r.error}`) }
   else if (d.open) {
@@ -707,7 +742,7 @@ document.addEventListener('change', async ev => {
 for (const ev of ['pointerdown', 'mousedown']) document.addEventListener(ev, ev => { if (talking && ev.target.closest('[data-ref]')) ev.preventDefault() })
 for (const id in BOX) {
   const x = $(id), form = $(BOX[id].form)
-  x.addEventListener('input', () => { const d = draft(BOX[id].key()); d.text = x.value; d.error = d.bad = null; draw() })
+  x.addEventListener('input', () => { const d = draft(BOX[id].key()); if (id === 'words' && openCard()) begin(d, openCard()); d.text = x.value; d.error = d.bad = null; draw() })
   x.addEventListener('focus', () => { talking = true; last = id; openChat(id === 'words' ? 'card' : 'list') })
   form.addEventListener('focusout', ev => { if (!x.value.trim() && !draft(BOX[id].key()).pics?.length && !form.contains(ev.relatedTarget)) { talking = false; draw() } })
   x.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && ev.keyCode !== 229) { ev.preventDefault(); void speak(id) } })
@@ -716,7 +751,7 @@ for (const id in BOX) {
 // A picture goes to the box he is at: where he drops it or has his cursor, else that of the open chat, else the one he can see.
 const boxOf = x => x?.closest?.('#write,#own') ? 'words' : x?.closest?.('#say,#list') ? 'text' : null
 const boxNow = ev => [boxOf(ev.target), boxOf(document.activeElement), s.chat && (s.chat === 'card' ? 'words' : 'text'), 'words', 'text'].find(id => id && seen($(id))) ?? null
-const takes = (data, dropped, ev) => { if (s.full) return; const l = inside(data, dropped), id = l.length && !ev.target.closest?.('#q,[data-post]') && boxNow(ev); if (!id) return; ev.preventDefault(); $(id).focus({ preventScroll: true }); void pics.add(BOX[id].key(), l) }
+const takes = (data, dropped, ev) => { if (s.full) return; const l = inside(data, dropped), id = l.length && !ev.target.closest?.('#q,[data-post]') && boxNow(ev); if (!id) return; ev.preventDefault(); $(id).focus({ preventScroll: true }); if (id === 'words' && openCard()) begin(draft(BOX[id].key()), openCard()); void pics.add(BOX[id].key(), l) }
 document.addEventListener('paste', ev => takes(ev.clipboardData, false, ev))
 document.addEventListener('dragover', ev => { if ([...ev.dataTransfer?.types ?? []].includes('Files')) ev.preventDefault() })
 document.addEventListener('drop', ev => { if ([...ev.dataTransfer?.types ?? []].includes('Files')) { ev.preventDefault(); takes(ev.dataTransfer, true, ev) } })
@@ -733,7 +768,6 @@ document.addEventListener('keydown', ev => {
 
 // The worker says when an agent changed; the 30-second tick keeps "how long" honest and catches
 // what Orca sends no event for (a bot editing an item).
-teach({ ask })
 await recall()
 orca.plugin.on('board.changed', () => void load())
 orca.plugin.on('view.handed', p => { if (p?.at === place) void arrive() })
@@ -741,5 +775,4 @@ orca.plugin.on('turn.who', () => void ask('turn.here', { me, at: place, shown: o
 orca.plugin.on('turn.go', p => { if (p?.me === me) void cross() })
 setInterval(load, 30e3)
 setInterval(tick, 1e3)
-if (place === 'side') void hinted({ ask, mac: MAC, say })
 void load()

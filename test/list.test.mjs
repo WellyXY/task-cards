@@ -7,35 +7,29 @@ const item = (n, status = 'in_progress', over = {}) => ({ n, bot: 'b1', status, 
 const both = async (spec, check, over) => { for (const place of ['side', 'full']) await check(await shows(world(structuredClone(spec)), over, place), place) }
 const says = (spec, re, n = 1) => both(spec, (p, place) => assert.match(cardOf(p, n), re, place))
 
-test('a card in progress always says why it has no agent line', async t => {
+test('a card in progress says what Orca knows of an agent that has no line there', async t => {
   await t.test('an agent whose chat Orca does not list', () => says({ items: [item(1)], workers: [{ id: 'a1', item: 1, chat: 'a' }] }, /An agent is on it, but Orca does not show its chat\./))
   await t.test('one that has just begun', () => says({ items: [item(1)], workers: [{ id: 'a1', item: 1, chat: 'a', at: NOW - 3e4 }] }, /An agent has just been put on it\./))
   await t.test('also when the bot has not begun the item', () => says({ items: [item(1, 'planned')], workers: [{ id: 'a1', item: 1, chat: 'a' }] }, /An agent is on it, but/))
   await t.test('one whose chat has another job, on no card', () => says({ items: [item(1)], workers: [{ id: 'a1', item: 1, chat: 'a' }, { id: 'a2', chat: 'a', title: 'Second' }], chats: [{ id: 'a', title: 'Second' }] }, /Its agent has another job in the same chat\. It is shown there, under No card\./))
   await t.test('one linked that is not among the agents here', () => says({ items: [item(1, 'in_progress', { links: [{ kind: 'dispatch', ref: 'r1', latest: 'r1', title: 'Far', state: 'working', startedAt: NOW - HOUR, settledAt: null }] })] }, /An agent is linked to it, but Orca does not list that agent here\./))
-  await t.test('one its bot sent without a link', () => says({ items: [item(1)], workers: [{ id: 'a1', chat: 'a' }], chats: [{ id: 'h', home: 'b1', state: 'done', end: 'success' }, { id: 'a', parent: 'h' }] }, /No agent is linked to it\. One that Garden bot sent is under No card\./))
-  await t.test('one that handed in while the bot rests', () => says({ items: [item(1)], workers: [{ id: 'a1', item: 1, chat: 'a', outcome: 'succeeded', settled: NOW - HOUR }], mail: [handsIn({ id: 'a1', chat: 'a' })] }, /No agent is on it now\. The last one handed in its work\./))
-  await t.test('and while the bot works', () => says({ items: [item(1)], workers: [{ id: 'a1', item: 1, chat: 'a', outcome: 'succeeded', settled: NOW - HOUR }], mail: [handsIn({ id: 'a1', chat: 'a' })], chats: [{ id: 'h', home: 'b1' }] }, /No agent is on it now\. Garden bot is working in its own chat\./))
-  await t.test('one that did not finish', () => says({ items: [item(1)], workers: [{ id: 'a1', item: 1, chat: 'a', outcome: 'failed', settled: NOW - HOUR }] }, /No agent is on it now\. The last one did not finish\./))
-  await t.test('a bot that does it itself, as before', async () => {
-    await says({ items: [item(1)] }, /Garden bot does this in its own chat, so there is no agent to follow here\. It is not working right now\./)
-    await says({ items: [item(1)], chats: [{ id: 'h', home: 'b1' }] }, /no agent to follow here\.(?! It is not)/)
-  })
+  await t.test('one its bot sent without a link', () => says({ items: [item(1)], workers: [{ id: 'a1', chat: 'a' }], chats: [{ id: 'h', home: 'b1', state: 'done', end: 'success' }, { id: 'a', parent: 'h' }] }, /Garden bot sent is under No card/))
+  await t.test('one that did not finish', () => says({ items: [item(1)], workers: [{ id: 'a1', item: 1, chat: 'a', outcome: 'failed', settled: NOW - HOUR }] }, /did not finish/))
+  await t.test('nothing where there is nothing to say: what is missing is never written', () => both({ items: [item(1)] }, p => { assert.doesNotMatch(p.cards, /class="alone"/); assert.doesNotMatch(cardOf(p, 1), /\b(?:No|not|no)\b/) }))
   await t.test('and says nothing beside a line', () => both({ items: [item(1)], workers: [{ id: 'a1', item: 1, chat: 'a' }], chats: [{ id: 'a' }] }, p => assert.doesNotMatch(p.cards, /class="alone"/)))
 })
 
-test('a bot that waits for the owner in its own chat is not said to rest', async () => {
+test('a bot that waits for the owner in its own chat says so', async () => {
   for (const [state, what] of [['blocked', 'permission'], ['waiting', 'answer']]) {
-    await both({ items: [item(1)], chats: [{ id: 'h', home: 'b1', state }] }, p => { assert.match(cardOf(p, 1), new RegExp(`Garden bot is waiting for your ${what} in its own chat\\.`)); assert.doesNotMatch(p.cards, /not working right now/) })
+    await both({ items: [item(1)], chats: [{ id: 'h', home: 'b1', state }] }, p => assert.match(cardOf(p, 1), new RegExp(`waiting for your ${what} in its own chat`)))
     await both({ chats: [{ id: 'h', home: 'b1', state }] }, p => assert.match(words(p.cards), new RegExp(`Garden bot is waiting for your ${what}`)))
   }
 })
 
 test('what the bot wrote is shown also when it gave no options', async () => {
-  await both({ items: [item(1, 'needs_you', { ask: { text: 'Please look at the draft and tell me' } })] }, p => { assert.match(cardOf(p, 1), /Please look at the draft and tell me/); assert.doesNotMatch(p.cards, /did not write what to decide/) })
+  await both({ items: [item(1, 'needs_you', { ask: { text: 'Please look at the draft and tell me' } })] }, p => { assert.match(cardOf(p, 1), /Please look at the draft and tell me/) })
   assert.match(words((await shows(world({ items: [item(1, 'needs_you', { ask: { text: 'Please look at the draft' } })] }), { open: 1 })).detail), /Please look at the draft/)
   await both({ items: [item(1, 'needs_you', { ask: { text: 'Long words' }, card: ['等你：Pick a colour'] })] }, p => assert.match(cardOf(p, 1), /Pick a colour/))
-  await both({ items: [item(1, 'needs_you')] }, p => assert.match(cardOf(p, 1), /did not write what to decide/))
 })
 
 test('an agent that waits for an answer is not said to wait for permission', async () => {
@@ -72,8 +66,7 @@ test('a wait note that begins with a mark is not an empty place', () => says({ i
 test('a card without a priority can be given one', async () => {
   const of = card => shows(world({ items: [item(1, 'planned', card && { card })] }), { open: 1, folds: { det: true } })
   const none = (await of()).detail, set = (await of(['Priority: Low'])).detail
-  assert.match(none, /<select data-level="1" data-is=""[^>]*><option value="" disabled selected>Not set/)
+  assert.match(none, /<select data-level="1" data-is=""[^>]*><option value="" disabled selected>/)
   assert.doesNotMatch(none, /Let the bot decide/)
   assert.match(set, /data-is="低"/)
-  assert.doesNotMatch(set, />Not set</)
 })

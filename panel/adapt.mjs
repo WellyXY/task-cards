@@ -1,5 +1,7 @@
 // The worker's board in, what the page shows out. The only file that knows the worker's field names.
 // board.can says what this Orca can do: 'item.open', 'say', 'approve', 'full.open'. Without one the page has no button for it.
+import { boxKey } from './keep.mjs'
+
 export const PRIORITIES = ['高', '中', '低'], STAGES = ['想法', '設計', '製作', '檢查', '完成']
 /** The data keeps the bots' words; these are what he reads. */
 export const LEVELS = { 高: 'High', 中: 'Medium', 低: 'Low' }, STEPS = { 想法: 'Idea', 設計: 'Design', 製作: 'Build', 檢查: 'Check', 完成: 'Done' }
@@ -16,11 +18,14 @@ const agent = a => ({ id: a.id, title: a.title, says: a.says, since: a.since, al
 const away = (a, c) => a.main != null && a.main !== c.n
 // Bots also write "等你：不用" when nothing waits for him. Counting that would call him for nothing.
 const NOTHING = /^\s*(不用|不需要|不必|沒有|沒事|無)\s*([；;，,。.（(]|$)/
-const asksOf = c => { const l = c.asks.filter(q => !NOTHING.test(q)); return l.length || c.status !== 'needs_you' ? l : ['The bot says it needs you, but the card does not say what to decide'] }
+const asksOf = c => { const l = c.asks.filter(q => !NOTHING.test(q)); return l.length || c.status !== 'needs_you' ? l : ['The bot needs you on this'] }
 // Only Orca says a task is over. A bot may write "階段：完成" and still ask the owner something.
 export const closed = c => c.status === 'done' || c.status === 'canceled'
 /** Whether another bot's agents have it: they work, or wait and have not handed in. */
 const atHand = t => t.handedTo.some(h => h.on)
+/** One whose chat Orca does not show yet has just been started. */
+const STARTING = 12e4
+const atWork = (a, now) => a.asksPermission !== true && (a.run === 'working' || a.run === null && a.pulse.state === 'working' && !!a.since && now - a.since < STARTING)
 const stateOf = (c, agents, elsewhere) => closed(c) ? 'done' : c.asks.length || agents.some(a => a.allow) ? 'ask' : agents.some(a => a.stuck) ? 'stuck' : agents.length || elsewhere.length || atHand(c) || c.botWorking ? 'run'
   : c.waitingFor || c.status === 'waiting' ? 'wait' : c.priority === '高' ? 'idle' : c.past && c.status !== 'planned' ? 'half' : 'todo'
 
@@ -56,7 +61,7 @@ export const adapt = (board, now, can = [], held = {}) => {
   const goals = goalsOf(board), linked = a => a.by !== 'guess', guesses = new Map(board.cards.flatMap(c => c.agents.filter(a => !linked(a)).map(a => [a.id, a])))
   const tasks = board.cards.map(c => {
     const mine = c.agents.filter(linked), handedTo = list(c.handedTo), off = mine.filter(a => away(a, c)), elsewhere = [...new Set(off.map(a => a.main))].filter(n => !handedTo.some(h => h.n === n)), rested = elsewhere.filter(n => !off.some(a => a.main === n && ['working', 'quiet'].includes(a.pulse.state))), agents = mine.filter(a => !away(a, c)).map(agent).sort((a, b) => rank(a) - rank(b)), asks = asksOf(c), kept = held[c.n]?.until > now ? held[c.n].was : c.priority
-    return { steps: [], ...c, aims: aimsOf(goals, c.n), waitingFor: c.waitingFor?.replace(/^\s*等\s*(?=.)/, '') ?? null, risk: Array.isArray(c.risk) ? c.risk : null, question: closed(c) ? null : c.question ?? null, asks, agents, elsewhere, rested, handedTo, kept, ...rowOf(c), state: stateOf({ ...c, handedTo, asks, priority: kept }, agents, elsewhere), met: c.goals.filter(g => g.state === '過').length }
+    return { steps: [], ...c, aims: aimsOf(goals, c.n), waitingFor: c.waitingFor?.replace(/^\s*等\s*(?=.)/, '') ?? null, risk: Array.isArray(c.risk) ? c.risk : null, question: closed(c) ? null : c.question ?? null, asks, agents, elsewhere, rested, handedTo, manned: mine.some(a => atWork(a, now)) || handedTo.some(h => h.working > 0), kept, ...rowOf(c), state: stateOf({ ...c, handedTo, asks, priority: kept }, agents, elsewhere), met: c.goals.filter(g => g.state === '過').length }
   }).sort(order)
   return { at: board.at, now, hidden: board.hidden ?? 0, archivedMore: board.archivedMore ?? 0, tasks, goals, can: new Set(can), working: board.working ?? null, loose: { agents: [...board.loose.agents, ...guesses.values()].map(agent).sort((a, b) => rank(a) - rank(b)), past: board.loose.past } }
 }
@@ -82,12 +87,22 @@ export const left = (t, m, s) => (t.question?.decisions ?? []).map((_, i) => i).
 export const answered = (t, m, s) => !!t.question && !left(t, m, s).length && !t.agents.some(a => a.allow)
 /** The last thing he wrote about it, when the card is his again although the bot had that: `back` says why. */
 export const returned = (t, m) => t.handed ? null : (x => x?.back ? x : null)(m.said.find(x => x.kind !== 'answer' && x.n === t.n))
+/** His words for it have left the box and it is not known yet how that went. What he wrote before this question is no reply to it. */
+const going = (t, s) => s.drafts?.[boxKey(t.botId, t.n)]?.sending === true || Object.values(s.sent ?? {}).some(x => x.n === t.n && !x.held && !x.before)
+/** The parts of its question he has not answered at all, by their place. */
+export const unanswered = (t, m, s) => (t.question?.decisions ?? []).map((_, i) => i).filter(i => !answerOf(m, s, t.question.key, i))
 /** He answered it, or wrote to its bot, and that is with the bot now: it is no longer his, though Orca still asks until the bot acts. Never consent to anything.
+ *  Which of three: 'sending' (from his press on, and over when it fails), 'sent' (with the bot), 'busy' (he replied to this very question, it is still open, and an agent works on the card now).
  *  By the question's own event, not by its key: the bot may rewrite its card first. `mine` was just sent from here and is on no board yet. */
 export const handed = (t, m, s) => {
   if (closed(t) || t.state !== 'ask' || t.agents.some(a => a.allow)) return false
   const q = t.question, sent = i => m.answers.some(x => x.n === t.n && x.event === q.event && DONE.includes(x.stage) && x.answers.some(a => a.i === i))
-  return answered(t, m, s) || !!q?.event && q.decisions.every((_, i) => sent(i)) || m.said.some(x => x.kind !== 'answer' && x.n === t.n && (x.withBot === true || x.mine === true && x.at > m.at))
+  const said = m.said.filter(x => x.n === t.n), words = said.filter(x => x.kind !== 'answer')
+  if (answered(t, m, s) || !!q?.event && q.decisions.every((_, i) => sent(i)) || words.some(x => x.withBot === true || x.mine === true && !x.before && x.at > m.at)) return 'sent'
+  if (words.some(x => x.going === true) || going(t, s) || !!q && q.decisions.every((_, i) => [...DONE, 'sending'].includes(answerOf(m, s, q.key, i)?.stage))) return 'sending'
+  // An answer is a reply to its own question only: with another one untouched the card is still his.
+  const all = !!q && q.decisions.every((_, i) => said.some(x => x.kind === 'answer' && x.replied === true && x.answers.some(a => a.i === i)))
+  return t.manned && (t.replied === true || words.some(x => x.replied === true) || all) ? 'busy' : false
 }
 export const isPublic = t => !!t.risk?.includes('Public')
 /** Every text of the card for the public, in order. */

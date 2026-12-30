@@ -35,7 +35,7 @@ aside #goals{margin-top:22px}.aim{display:block;width:100%;margin-bottom:8px;col
 #cards{flex:1;min-width:0;display:flex;gap:10px;padding:14px 16px 16px;overflow:auto hidden;scrollbar-width:none}#cards.old{opacity:.6}
 .col{flex:1 1 0;min-width:220px;display:flex;flex-direction:column;background:var(--col);border:1px solid var(--line);border-radius:var(--r);position:relative}
 .head{height:40px;flex:none;display:flex;align-items:center;gap:8px;padding:0 6px 0 15px}.head h2{font-size:13px;font-weight:600;color:var(--t1);white-space:nowrap}.head>b{flex:1;font-size:var(--s);font-weight:400;color:var(--t3);white-space:nowrap}
-.list{flex:1;min-height:0;overflow:auto;padding:0 6px 6px;border-radius:0 0 12px 12px;scrollbar-width:none;mask:linear-gradient(#000 calc(100% - var(--fade)),#0000);animation:fade linear both;animation-timeline:scroll(self)}
+.list{flex:1;min-height:0;overflow:auto;overflow-anchor:none;padding:0 6px 6px;border-radius:0 0 12px 12px;scrollbar-width:none;mask:linear-gradient(#000 calc(100% - var(--fade)),#0000);animation:fade linear both;animation-timeline:scroll(self)}
 @keyframes fade{0%,98%{--fade:36px}100%{--fade:0px}}
 .card{display:flex;flex-direction:column;position:relative;padding:7px 10px 4px;margin-bottom:6px;border-radius:var(--r8);background:var(--tile);border:1px solid var(--line)}
 .card:hover{background:var(--tileh)}.card.open{border-color:var(--open)}.nm{display:block;width:100%;outline:0}button.nm::after{content:"";position:absolute;inset:0;border-radius:8px}.nm:focus-visible::after{outline:2px solid var(--focus);outline-offset:-2px}
@@ -51,7 +51,7 @@ aside #goals{margin-top:22px}.aim{display:block;width:100%;margin-bottom:8px;col
 .nm:has(.began){display:flex;flex-wrap:wrap;gap:0 12px}.nm:has(.began)>b{flex:1 1 170px;min-width:0}.began{order:1;line-height:20px}
 .nocard{padding-bottom:7px;border-style:dashed}.nocard,.nocard:hover{background:none!important}.card>p.nm{font-size:var(--l);font-weight:var(--b);color:var(--t3)}
 .bar{display:flex;align-items:center;gap:3px;height:16px;margin-top:1px}.bar span{flex:none;width:44px;font-size:var(--s);line-height:16px;color:var(--t3)}.bar u{flex:1;height:2px;border-radius:2px;background:var(--rest)}.bar .on{background:var(--c)}.bar .at{background:color-mix(in srgb,var(--c) 50%,var(--rest))}
-.card>p.ok{display:flex}.ok{display:flex;align-items:center;gap:8px;color:var(--green)!important}.ok svg{width:14px;height:14px}.done .card,.found .card,.you .card{padding-bottom:7px}.card>p.unset{font-size:var(--s);line-height:16px;color:var(--t4)}
+.card>p.ok{display:flex}.ok{display:flex;align-items:center;gap:8px;color:var(--green)!important}.ok svg{width:14px;height:14px}.done .card,.found .card,.you .card{padding-bottom:7px}
 .card .from{font-size:var(--s);line-height:16px;color:var(--t4)}.card.moved{border-color:var(--open)}
 .talking .ref{position:relative;z-index:1;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .col.you{background:var(--ask);border-color:var(--askl)}.you .head h2,.you .head>b{color:var(--amber)}
@@ -75,7 +75,7 @@ aside #goals{margin-top:22px}.aim{display:block;width:100%;margin-bottom:8px;col
 header{min-height:0;flex-wrap:wrap;gap:0 9px;padding:0 max(12px,50% - 428px) 10px max(16px,50% - 424px);border:0}h1,aside,#bots,.page::before{display:none}
 #sum{order:0;height:44px;flex:1}.tools{position:static;order:0;margin-left:auto;gap:2px}.tool{padding:0 6px}.tool span{display:none}#say{order:1;width:auto;flex:1 0 calc(100% + 8px);height:auto;min-height:34px;margin:0 -2px 0 -6px;padding:0 5px 0 10px;border-radius:9px;border-color:var(--edge)}#say select{font-weight:var(--b);field-sizing:content}
 #find,#top,#told{padding-left:12px;padding-right:12px}#find{padding-top:0}#top,#told{padding-top:2px}
-#cards{flex-direction:column;overflow:hidden auto;padding:0 max(10px,50% - 430px) 96px;gap:8px}.col{flex:none;width:auto;min-width:0}.list{overflow:visible;mask:none;animation:none}.head{height:34px}.sift{display:none}.you .head .btn{margin-left:auto}
+#cards{flex-direction:column;overflow:hidden auto;overflow-anchor:none;padding:0 max(10px,50% - 430px) 96px;gap:8px}.col{flex:none;width:auto;min-width:0}.list{overflow:visible;mask:none;animation:none}.head{height:34px}.sift{display:none}.you .head .btn{margin-left:auto}
 .pick{position:static;width:auto;max-height:none;border-width:1px 0 0;border-radius:0 0 12px 12px;box-shadow:none;overflow:clip}.picking .list{display:none}#cards:has(.picking){scroll-padding-top:76px}.rows{overflow:visible}
 /* The page moves here, not the rows: the count and the buttons stay at its top. */
 .foot{position:sticky;top:0;z-index:2;border-radius:0}

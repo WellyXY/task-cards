@@ -3,7 +3,7 @@
 import { columnOf, COLUMNS, LEVELS } from './adapt.mjs'
 import { hands } from './handed.mjs'
 import { sign } from './links.mjs'
-import { came, cut, e, open, plain, who } from './view.mjs'
+import { came, cut, e, lastWords, open, plain, who } from './view.mjs'
 
 const STEP = 20
 const LOOK = { 高: 'h', 中: 'm', 低: 'l' }
@@ -14,15 +14,15 @@ const told = (kind, label, x, more = '') => x || more ? `<p class="${kind} cut t
 const date = (ms, now) => { const d = new Date(ms); return d.toDateString() === new Date(now).toDateString() ? 'today' : `${d.toLocaleString('en-US', { month: 'short' })} ${d.getDate()}` }
 
 /** A card like one in progress: the task, what it waits for, what is left, and last whose it is, who has it now, and how much it matters.
- *  `unheard`: he answered and the bot has not written since, so what it says it waits for may be that answer. */
-const waiting = (t, m) => `${open(t)}${t.unheard ? text(t.unheard, ' for') : told('for', 'Waiting for', t.waits?.who, t.waits?.when)}${told('todo', 'Still to do:', t.todo)}${came(t, m)}<div class="last">${tag(t)}${who(t, m)} ${hands(t)}</div>`
+ *  With neither of the two, what the bot said last. `unheard`: he answered and the bot has not written since, so what it says it waits for may be that answer. */
+const waiting = (t, m, s) => `${open(t)}${t.unheard ? text(t.unheard, ' for') : told('for', 'Waiting for', t.waits?.who, t.waits?.when)}${told('todo', 'Still to do:', t.todo)}${t.waits || t.todo ? '' : text(lastWords(t, m, s)?.text)}${came(t, m)}<div class="last">${tag(t)}${who(t, m)} ${hands(t, m)}</div>`
 /** Among the archived ones a task that is still open stands in the same row as the finished, and says so. */
 export const isRow = t => !!t.archived || ['wait', 'done'].includes(columnOf(t))
 export const row = (t, m, s) => {
   const k = columnOf(t), over = k === 'done' && !t.dropped
   const quiet = t.dropped ? 'Dropped' : !over ? COLUMNS[k] : t.result ? '' : [`Done ${date(t.at, m.now)}`, plain(m.goals?.tasks[t.n]?.outcome)].filter(Boolean).join('. ') // what came of a guess about a goal
   const body = () => `<div class="res">${k === 'done' ? sign(t) : ''}${quiet ? `<p class="none cut tip" title="${e(cut(quiet, 1000))}">${e(cut(quiet, 300))}</p>` : text(t.result)}${over ? text(t.outside, ' out') : ''}</div>`
-  return `<div class="card${s.open === t.n ? ' open' : ''}${m.moved(t) ? ' moved' : ''}" data-t="${t.n}">${k === 'wait' && !t.archived ? waiting(t, m) : `${open(t)}${who(t, m)}${body()}${came(t, m)}`}</div>`
+  return `<div class="card${s.open === t.n ? ' open' : ''}${m.moved(t) ? ' moved' : ''}" data-t="${t.n}">${k === 'wait' && !t.archived ? waiting(t, m, s) : `${open(t)}${who(t, m)}${body()}${came(t, m)}`}</div>`
 }
 /** Beside the name of Waiting. */
 export const heads = '<em class="sub">Not finished yet</em>'

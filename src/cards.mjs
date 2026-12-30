@@ -100,12 +100,25 @@ const pulse = (w, a, helpers, since, now) => {
 }
 
 const QUIET = ['answer', 'now', 'step', 'comment', 'linked', 'did']
+/** Which question that is: another name with every new one, null when the card asks nothing. */
+const NOTHING = /^\s*(不用|不需要|不必|沒有|沒事|無)\s*([；;，,。.（(]|$)/
+/** The last thing a bot wrote on an item whose steps it did not write: { text, at }, else null. Only its comments on that item: Orca does not say which item, if any,
+ *  the words in a bot's chat are about, so those stand on no card. */
+const wordsOf = i => { const e = i.log.findLast(e => e.what === 'did' && e.k === 'wrote'); return e ? { text: e.whole ?? e.text, at: e.at } : null }
+const askIdOf = (i, asks) => { const l = asks.filter(q => !NOTHING.test(q)); return !l.length ? null : i.status === 'needs_you' && i.question?.event || createHash('sha256').update(JSON.stringify(l)).digest('hex').slice(0, 24) }
 /** What waits for his answer, whole. `key` changes with any change in the card as it is written, understood or not, but for the lines of `ROW` in fields.mjs: an answer is only for what he saw.
  *  On a card that says Public the pictures, videos and links he is shown with it count too, also when a newer comment brought them or took them away: he may say yes to what is there. */
 const questionOf = (i, f, links) => {
   if (i.status !== 'needs_you' || !i.question) return null
   const open = f?.risk?.includes('Public'), shown = open ? picturesOf(i).map(p => p.id) : [], to = open ? links.map(l => l.url) : []
   return { ...i.question, text: filesIn(i.question.text, i.question.decisions[0]?.question).words, decisions: i.question.decisions.map(d => ({ ...d, ...poses(d) && { poses: true } })), key: createHash('sha256').update(JSON.stringify([i.n, i.botId, i.question, f?.risk ?? null, ...f ? [f.raw] : [], ...shown.length ? [{ shown }] : [], ...to.length ? [{ to }] : []])).digest('hex').slice(0, 24) }
+}
+
+/** Whether he wrote on it in Orca itself after its open question was asked. What a bot notes that he said does not count: when he said it is not known. */
+const repliedOn = i => {
+  if (i.status !== 'needs_you' || !i.question) return false
+  const asked = i.question.at?.at ?? i.log.findLast(e => e.what === 'comment' && e.asks)?.at ?? null
+  return asked !== null && i.log.some(e => e.what === 'comment' && e.owner && e.at > asked && (e.answers === null || e.answers === i.question.event))
 }
 
 /** When it first became In progress. Null when it never did, or when its log is not read from the beginning. */
@@ -131,7 +144,7 @@ const atWork = S => {
   const agents = new Set(S.workers.map(w => w.s)), chats = Object.entries(S.agents).filter(([id, a]) => a.home && (a.state === 'working' || BLOCKED.includes(a.state)) && !agents.has(id))
   return S.bots.flatMap(b => {
     const stops = a => BLOCKED.includes(a.state), own = chats.filter(([, a]) => a.home === b.name).sort(([, x], [, y]) => stops(y) - stops(x) || (x.since ?? S.at) - (y.since ?? S.at)), mine = new Set(own.map(([id]) => id)), [chat, a] = own[0] ?? []
-    return mine.size ? [{ botId: b.id, bot: b.name, chat, asks: ASKS[a.state] ?? null, since: a.since ?? null, ws: a.ws ?? null, handle: a.term?.startsWith('term_') ? a.term : null, itemless: !S.items.some(i => i.botId === b.id && !CLOSED.includes(i.status)), cards: S.items.filter(i => i.botId === b.id && i.status === 'in_progress' && mine.has(i.chat)).map(i => i.n).sort((x, y) => x - y) }] : []
+    return mine.size ? [{ botId: b.id, bot: b.name, chat, asks: ASKS[a.state] ?? null, says: firstLine(a.says), since: a.since ?? null, ws: a.ws ?? null, handle: a.term?.startsWith('term_') ? a.term : null, itemless: !S.items.some(i => i.botId === b.id && !CLOSED.includes(i.status)), cards: S.items.filter(i => i.botId === b.id && i.status === 'in_progress' && mine.has(i.chat)).map(i => i.n).sort((x, y) => x - y) }] : []
   })
 }
 
@@ -184,17 +197,17 @@ export const cards = (S, saved = {}, history = results(S), since = null) => {
   const list = S.items.map(i => {
     const f = fields(i.about), old = past.get(i.n) ?? [], crew = now.get(i.n) ?? [], agents = crew.map(a => a.run === 'stopped' && takenOver(i, a.id, S.at - (a.pulse.for ?? 0), crew, old) ? { ...a, taken: true } : a), closed = CLOSED.includes(i.status), links = linksOf(i, f?.made), mine = saved[i.n]?.priority
     // Orca's own question first; the card's line only when Orca has none, as it is mostly the same one retold.
-    const asks = closed ? [] : i.status === 'needs_you' && i.asks.length ? i.asks : f?.ask ? [f.ask] : f?.you ? [f.you] : i.status === 'needs_you' ? [i.words || 'The bot says it needs you, but did not write what to decide'] : []
+    const asks = closed ? [] : i.status === 'needs_you' && i.asks.length ? i.asks : f?.ask ? [f.ask] : f?.you ? [f.you] : i.status === 'needs_you' ? [i.words || 'The bot needs you on this'] : []
     return {
       n: i.n, title: f?.task ?? i.title, name: i.title, short: f?.short ?? null, now: f?.now ?? null, nowAt: i.log.findLast(e => e.what === 'now')?.at ?? null, risk: f?.risk ?? null, question: questionOf(i, f, links), ...faces(i),
-      what: f?.what ?? null, steps: f?.steps ?? [], before: f?.before ?? null, after: f?.after ?? null, doing: f?.doing ?? null, reason: f?.reason ?? null, meaning: f?.meaning ?? null, public: f?.public ?? null, publicMore: f?.publicMore ?? [], publicBroken: f?.publicBroken ?? false, where: f?.where ?? null, bot: i.bot, botId: i.botId, status: i.status, dropped: i.status === 'canceled',
+      what: f?.what ?? null, steps: f?.steps ?? [], words: closed || f?.steps?.length ? null : wordsOf(i), before: f?.before ?? null, after: f?.after ?? null, doing: f?.doing ?? null, reason: f?.reason ?? null, meaning: f?.meaning ?? null, public: f?.public ?? null, publicMore: f?.publicMore ?? [], publicBroken: f?.publicBroken ?? false, where: f?.where ?? null, bot: i.bot, botId: i.botId, status: i.status, dropped: i.status === 'canceled',
       stage: closed ? '完成' : f?.stage ?? null, // null: nobody wrote one
       // The owner's own pick wins over what the bot wrote.
       priority: PRIORITIES.includes(mine) ? mine : f?.priority ?? '中', priorityBy: PRIORITIES.includes(mine) ? 'owner' : f?.priority ? (f.guessedPriority ? 'guess' : 'bot') : 'none',
       byOwner: PRIORITIES.includes(mine) || !!f?.ownPriority, // he picked it, or the bot wrote that he said it
       todo: f?.todo ?? null, waits: f?.waits ?? null, result: f?.result ?? null, outside: f?.outside ?? null, links,
       goals: f?.goals ?? [], gap: f?.gap ?? null, worst: f?.worst ?? null, next: f?.next ?? null, said: f?.said ?? null, guesses: f?.guesses ?? null, overturned: f?.overturned ?? null, doneMeans: i.doneMeans,
-      asks, // What follows the first "；" is the bot's note to itself.
+      asks, askId: askIdOf(i, asks), replied: repliedOn(i), // What follows the first "；" is the bot's note to itself.
       waitingFor: i.status === 'waiting' ? i.wait?.split(/[；;]/).map(x => x.trim()).find(Boolean) ?? null : null,
       agents, unlisted: !closed && unlisted(i), handedTo: handedOf(i, f?.given, running, itemOf), botWorking: !closed && !agents.length && i.status === 'in_progress' && S.agents[i.chat]?.state === 'working',
       past: old.length, last: old[0] ? face(line(old[0], verdictsOf(i))) : null, at: i.closedAt ?? i.updatedAt, moved: moved(i, agents, old, closed), started: startedOf(i.log), closeNote: i.closeNote,

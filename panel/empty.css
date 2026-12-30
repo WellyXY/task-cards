@@ -8,4 +8,3 @@
 /* Nobody has an item yet */
 .first{max-width:460px;padding:20px var(--side,14px) 24px;font-size:var(--m);line-height:20px;color:var(--t2);text-wrap:pretty}
 .first h2{margin-bottom:6px;font-size:14px;line-height:20px;font-weight:600;color:var(--t1)}.first p+p{margin-top:8px}
-.first blockquote{margin:8px 0 12px;padding:10px 12px;border-radius:8px;background:var(--goh);color:var(--t1);user-select:text}

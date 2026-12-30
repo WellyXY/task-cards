@@ -2,12 +2,10 @@ import { archive } from './archive.mjs'
 import { board } from './board.mjs'
 import { full } from './full.mjs'
 import { goals } from './goals.mjs'
-import { hint } from './hint.mjs'
 import { pics } from './pics.mjs'
 import { memory, reader, readItem, snapshot } from './read.mjs'
 import { store } from './store.mjs'
 import { KEEPS, talks } from './talk.mjs'
-import { teaching } from './teach.mjs'
 import { views } from './view.mjs'
 
 let stop = () => {}
@@ -67,17 +65,11 @@ export default function activate(orca) {
   orca.panels.handle('view.take', input => seen.take(input))
   orca.panels.handle('view.save', input => seen.save(input))
   orca.panels.handle('view.get', input => seen.get(input))
-  const tip = hint({ dir: files.dir })
-  orca.panels.handle('hint.get', () => tip.get())
-  orca.panels.handle('hint.shut', () => tip.shut())
   orca.panels.handle('say', input => t.say(input ?? {}))
   orca.panels.handle('say.went', input => t.went(input ?? {}))
   orca.panels.handle('say.whole', input => t.whole(input ?? {}))
   for (const k of ['put', 'small', 'get', 'drop']) orca.panels.handle(`pic.${k}`, input => shots[k](input ?? {}))
   orca.panels.handle('approve', input => t.approve(input ?? {}))
-  const lesson = teaching({ talk: t, board: b, store: files, log: s => orca.log(s) })
-  orca.panels.handle('teach.get', () => lesson.get())
-  orca.panels.handle('teach.send', input => lesson.send(input ?? {}))
   orca.panels.handle('item.open', async ({ n }) => { const { openItem } = await import('./open.mjs'); return openItem(b.shown(item(n))) })
   orca.panels.handle('card.past', ({ n, from = 0 }) => { if (!Number.isInteger(from) || from < 0) throw new Error('That is not a place to start from'); return b.past(n === null ? null : item(n), from) })
   orca.panels.handle('card.result', ({ n, id }) => b.result(n === null ? null : item(n), String(id)))

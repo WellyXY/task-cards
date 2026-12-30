@@ -22,10 +22,9 @@ When several bots work for you, their questions and results are spread over many
 - **Answer on the card.** Press one of the bot's answers. Your answer goes to the bot's chat.
 - **Answer several at once.** "Approve all" lists the open questions. A suggested answer is ticked for you only when the bot wrote that the task has no risk. Nothing is sent before you press Approve.
 - **Look before you say yes.** Pictures, GIFs and videos the bot attached show on the card. A video plays only when you press it.
-- **See how far it is.** An opened card shows how many steps are done and which step it is at, also above pictures and videos. Press that line to see all steps. It shows only when the bot wrote steps or a stage.
+- **See how far it is.** An opened card shows how many steps are done and which step it is at, also above pictures and videos. Press that line to see all steps. When the bot wrote no steps, the card shows the last thing it wrote on the item.
 - **See who is working.** Each running agent has its own line with its running time. Agents that stopped or wait for you are marked. A bot that works in its own chat with no item open has a dashed card; press it to open that chat.
 - **Write to a bot.** Type a message in the panel and paste up to 6 pictures.
-- **Teach your bots.** Press "Teach my bots", next to Search, to ask your bots to open items and keep their steps on them. You see the whole message and pick the bots first. Nothing is sent before you press Send.
 - **Find old results.** Search tasks, agents and past results.
 - **Set priorities and tidy up.** Your priority wins over the bot's. Archiving only hides a card in this plugin. The item in Orca does not change.
 - **Use it narrow or wide.** Expand the side panel to a full page with five columns. On a Mac the shortcut is `Cmd+Option+E`.
@@ -51,17 +50,17 @@ Then open it. Until you do, Orca shows the plugin as idle:
 
 ## First use
 
+There is nothing to set up, and nothing to tell your bots. Task Cards shows what Orca already knows about them.
+
 1. Open **Task Cards** in the right sidebar. It reads your bots and their items.
 2. Look at **Needs you** first. Press a card to open it.
 3. Press an answer, or type a message at the bottom.
 
 A new item can take up to 30 seconds to show. A small line at the top says when the list was last read. Press the round arrow beside it to read it now.
 
-A task shows only when a bot opened an item for it. If you miss one, press "Teach my bots", next to Search. In a narrow panel it is behind the button with three dots.
+An ordinary item shows its title, status, bot, question, answers, agents and the last thing the bot wrote on it. Bots can add more to a card if you want that. See [Richer cards](#richer-cards-for-bots).
 
-You don't have to set up anything else. An ordinary item shows its title, status, bot, question, answers and agents. Without extra lines the full page says "Stage: Not recorded", and a waiting item has the priority "Not set". Bots can add more to a card. See [Richer cards](#richer-cards-for-bots).
-
-The messages it sends to your bots are in English. For Chinese, set `messagesToBots` to `Chinese` in `~/.orca-task-cards/settings.json` and restart Orca. That file appears after you first use the plugin. The message of "Teach my bots" is always in English.
+The messages it sends to your bots are in English. For Chinese, set `messagesToBots` to `Chinese` in `~/.orca-task-cards/settings.json` and restart Orca. That file appears after you first use the plugin.
 
 ## What it does not do
 
@@ -99,9 +98,7 @@ Everything is in the folder `.orca-task-cards` in your home folder:
 - your messages and answers from the panel, the bots' replies, and the pictures you pasted (the last 200 messages)
 - the reports of past agents, so you can still read them after Orca drops them
 - the priorities you set, the cards you archived, and when you last looked
-- `hint.json`: the version in which you closed the hint about the shortcut
 - `settings.json`: the language of the messages the plugin writes to your bots
-- when you last taught each bot
 - small files for opening the full page
 
 ## What leaves your computer
@@ -130,9 +127,7 @@ rm -rf ~/.orca-task-cards
 
 ## Richer cards, for bots
 
-"Teach my bots" sends this section to the bots you pick.
-
-A bot can add lines to the end of an item's description, under `<!-- card -->`. Every line is optional. Write the names in English, as below. `|` or `｜` both work. (Chinese names also work.)
+This part is optional. A bot can add lines to the end of an item's description, under `<!-- card -->`. Every line is optional. Write the names in English, as below. `|` or `｜` both work. (Chinese names also work.)
 
 | Line | Meaning | Example |
 |---|---|---|

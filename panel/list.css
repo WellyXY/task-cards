@@ -75,6 +75,8 @@ svg.v{width:10px;height:10px;stroke-width:1.5;color:var(--t3)}[aria-expanded=tru
 :is(.do,.wait) .nm{max-width:100%;font-size:13px;line-height:20px;font-weight:var(--b)}:is(.do,.wait) .card>:is(.ags,.says,.from){margin-top:2px;max-width:100%}:is(.do,.wait) .ags{width:100%;color:var(--t1)}:is(.do,.wait) .says{color:var(--t3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* Where the title would get a narrow strip, the time goes under it. */
 :is(.do,.wait) .nm:has(.began){display:flex;flex-wrap:wrap;gap:0 12px;width:100%;max-width:none}:is(.do,.wait) .nm:has(.began)>b{flex:1 1 170px;min-width:0}
+/* It may be as wide as the card, but is pressed only as far as every other title: the rest is the strip where Orca's own button floats. */
+[data-place=side] :is(.do,.wait) button.nm{pointer-events:none}[data-place=side] :is(.do,.wait) button.nm::after{pointer-events:auto}
 :is(.do,.wait) .who{order:9;width:100%;margin-top:auto;padding-top:6px}
 .wait.col{margin-bottom:0}.wait .card>p{margin-top:2px}:is(.do,.wait) .last{margin-top:auto;padding-top:6px}
 /* Beside In progress, which is one card wide there, Waiting is one card wide too. */

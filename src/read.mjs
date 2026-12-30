@@ -69,11 +69,11 @@ const happened = e => {
 }
 // `linked`: when an agent was put on this item, to tell which item it was on first.
 const joined = e => { const refs = (Array.isArray(e.data?.links) ? e.data.links : []).flatMap(l => /^dispatch:(\S+)$/.exec(l)?.[1] ?? []); return ['linked', 'made'].includes(e.kind) && refs.length ? [{ at: e.at, what: 'linked', refs }] : [] }
-// `comment`: anybody's words on it, with the pictures and videos that came with them, whose they are, and whether they ask him something. Which are shown: shown.mjs.
+// `comment`: anybody's words on it, with the pictures and videos that came with them, whose they are (`owner`: his own, `answers` the question they answer), and whether they ask him something. Which are shown: shown.mjs.
 const comment = e => {
   if (e.kind !== 'commented') return []
   const { videos, words } = filesIn(e.data?.text, e.data?.ask?.questions?.[0]?.prompt), images = [...listed(e.data?.images), ...videos]
-  return [{ at: e.at, what: 'comment', id: e.id, by: e.actor?.botId ?? null, ...e.data?.ask && { asks: true }, images, ...images.length ? { text: words.length > 4000 ? `${words.slice(0, 4000)}…` : words } : {} }]
+  return [{ at: e.at, what: 'comment', id: e.id, by: e.actor?.botId ?? null, ...e.actor?.kind === 'owner' && { owner: true, answers: e.data?.answers ?? null }, ...e.data?.ask && { asks: true }, images, ...images.length ? { text: words.length > 4000 ? `${words.slice(0, 4000)}…` : words } : {} }]
 }
 const kept = e => {
   const text = e.data?.text ?? e.data?.comment

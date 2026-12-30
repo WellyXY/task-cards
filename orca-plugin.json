@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "task-cards",
   "name": "Task Cards",
-  "version": "0.14.1",
+  "version": "0.15.0",
   "description": "See what your Orca bots are doing, what is waiting, and what needs your answer. Open a card, look at the pictures or video, and answer on the card.",
   "license": "MIT",
   "icon": "images/icon.png",

@@ -6,7 +6,7 @@
 .dark{--ground:var(--orca-card,#171717)}
 [data-place=full]{--ground:var(--orca-background,#fff)}[data-place=full].dark{--ground:var(--orca-background,#0a0a0a)}
 body{background:var(--ground)}
-:is(#app>header,#who,#find,#top,#told,#hint,#board,aside){--page:var(--ground);--l:13px;
+:is(#app>header,#who,#find,#top,#told,#board,aside){--page:var(--ground);--l:13px;
 --t1:var(--orca-foreground,#0a0a0a);--t2:color-mix(in srgb,var(--t1) 85%,var(--page));--t3:var(--orca-muted-foreground,#696969);--t4:var(--t3);--focus:var(--orca-ring,#a1a1a1);
 --line:var(--orca-border,#e5e5e5);--rule:var(--line);--edge:var(--orca-input,#e5e5e5);--open:var(--orca-ring,#a1a1a1);--rest:color-mix(in srgb,var(--t1) 14%,var(--page));
 --field:color-mix(in srgb,var(--t1) 5%,var(--page));--fieldl:var(--edge);--fieldf:var(--focus);--goh:color-mix(in srgb,var(--t1) 6%,transparent);--gray:color-mix(in srgb,var(--t1) 8%,var(--page));
@@ -16,13 +16,13 @@ body{background:var(--ground)}
 --ask:color-mix(in srgb,#ff6900 5%,var(--page));--askh:color-mix(in srgb,#ff6900 9%,var(--page));--askl:color-mix(in srgb,#ff6900 24%,transparent);
 --pick:var(--ask);--pickl:var(--askl);--pickr:var(--askl);--tick:var(--t3);--mark:var(--page);--tag:color-mix(in srgb,#ff6900 12%,transparent);--tagt:var(--amber);--on:var(--tag);--onl:var(--amber);--ont:var(--t1);--ons:var(--t2);--draft:var(--field);
 color:var(--t2);font-family:var(--orca-font-sans,var(--font))}
-.dark :is(#app>header,#who,#find,#top,#told,#hint,#board,aside){--t1:var(--orca-foreground,#f0f0f0);--t3:var(--orca-muted-foreground,#acacac);--focus:var(--orca-ring,#737373);--line:var(--orca-border,#ffffff12);--edge:var(--orca-input,#ffffff26);--open:var(--orca-ring,#737373);
+.dark :is(#app>header,#who,#find,#top,#told,#board,aside){--t1:var(--orca-foreground,#f0f0f0);--t3:var(--orca-muted-foreground,#acacac);--focus:var(--orca-ring,#737373);--line:var(--orca-border,#ffffff12);--edge:var(--orca-input,#ffffff26);--open:var(--orca-ring,#737373);
 --tile:color-mix(in srgb,var(--t1) 4%,var(--page));--tileh:color-mix(in srgb,var(--t1) 7%,var(--page));--btn:color-mix(in srgb,var(--t1) 6%,var(--page));--btnh:color-mix(in srgb,var(--t1) 12%,var(--page));--main:var(--orca-primary,#e5e5e5);--maint:var(--orca-primary-foreground,#171717);
 --amber:#ffb86a;--green:#86efac;--rose:#ffccd3;--red:var(--orca-destructive,#ff6568)}
 .dark[data-place=full] :is(#board,aside){--col:var(--orca-card,#171717);--tile:color-mix(in srgb,var(--t1) 5%,var(--col));--tileh:color-mix(in srgb,var(--t1) 9%,var(--col))}
 
 /* Orca's button, the small one, and its plain one with a border */
-:is(#app>header,#find,#top,#told,#hint,#board) .btn{border-radius:var(--r8)}
+:is(#app>header,#find,#top,#told,#board) .btn{border-radius:var(--r8)}
 .col.you>.head .btn{height:28px;padding:0 10px;border-color:var(--main);font-size:12px;line-height:16px;background:var(--main);color:var(--maint)}.col.you>.head .btn:hover{background:var(--mainh)}
 
 /* How much a task matters: Orca's chip for the state of an item, and its rose for the one that has a color. */

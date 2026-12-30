@@ -8,7 +8,7 @@ import { back, bar, beside, missing, under, windowed } from './frames.mjs'
 import { hands } from './handed.mjs'
 import { links, older } from './links.mjs'
 import { trail } from './trail.mjs'
-import { began, came, CROSS, cut, e, exact, goes, goesOut, halted, hl, isPublic, lacking, lacks, long, many, nameOf, note, plain, POSES, rich, RISK, span, state, stamp, stepNow, there, thereSays, TICK, tile, time, toward, verdict, wants, fold } from './view.mjs'
+import { began, came, CROSS, cut, e, exact, goes, goesOut, halted, hl, isPublic, lacking, lastWords, lacks, long, many, nameOf, note, plain, POSES, rich, RISK, span, state, stamp, stepNow, there, thereSays, TICK, tile, time, toward, verdict, wants, fold } from './view.mjs'
 
 /* Each bot's picture: its mark and the ground behind the window, by its place among the bots. Five tones, light to deep. */
 const BOTS = [
@@ -34,6 +34,8 @@ const stands = (t, m, s) => {
   const says = (k, text) => `<p class="o-state ${k}">${k === 'done' ? TICK : '<i></i>'}${text}</p>`, halt = t.agents.find(a => a.stuck), quiet = t.agents.find(a => a.quiet)
   if (columnOf(t) === 'you' && !answered(t, m, s)) return says('you', 'Needs you')
   if (halt) return says('bad', halted(halt))
+  if (t.handed === 'sending') return says('', 'Sending to the bot…')
+  if (t.handed === 'busy') return says('', `In progress. ${t.unheard} You can still answer.`)
   if (t.handed && !answered(t, m, s) && t.question?.decisions.some((_, i) => !answerOf(m, s, t.question.key, i))) return says('', 'Waiting for the bot. You can still answer.')
   if (t.question || t.handed) return says('', `${t.question?.decisions.every((_, i) => answerOf(m, s, t.question.key, i)?.stage === 'approved') ? 'Approved' : 'Sent to bot'}. Nothing for you to do.`)
   const [k, name] = STANDS[t.status] ?? ['', 'In progress']
@@ -135,18 +137,18 @@ const check = s => (g, i) => {
 }
 const post = (p, s) => !p ? '' : part(`Post${p.state ? `: ${e(p.state)}` : ''}`, (p.ok ? p.posts.map(x => fold(`post-${e(x.id)}`, e(x.label), '', () => `<div class="body">${e(x.text)}</div><button class="btn" data-copy="${e(x.id)}">Copy</button>`, s)).join('') : '') + (p.error ? `<p class="s" title="${e(p.error)}">${e(p.error.replace(/\/\S*\//g, ''))}${p.file ? `: ${e(p.file)}` : ''}</p>` : ''))
 /** Beside a question stands only what the question's key covers, and a bot may rewrite this line at any time: then it is here. */
-const aside = t => t.question ? hands(t) : ''
-const agents = (t, m, s) => t.agents.length ? `<div class="o-rows">${t.agents.map(a => `<button class="o-run" data-open="${e(a.id)}" title="Open this agent in Orca"><span>${hl(cut(a.title), s.q)}</span><em class="${a.stuck ? 'red' : a.allow || a.quiet ? 'amber' : ''}">${time(a, m)}</em>${a.says?.trim() ? `<p>${hl(cut(plain(a.says), 300), s.q)}</p>` : ''}</button>`).join('')}</div>${there(t)}${aside(t)}` : there(t) + aside(t)
+const aside = (t, m) => t.question ? hands(t, m) : ''
+const agents = (t, m, s) => t.agents.length ? `<div class="o-rows">${t.agents.map(a => `<button class="o-run" data-open="${e(a.id)}" title="Open this agent in Orca"><span>${hl(cut(a.title), s.q)}</span><em class="${a.stuck ? 'red' : a.allow || a.quiet ? 'amber' : ''}">${time(a, m)}</em>${a.says?.trim() ? `<p>${hl(cut(plain(a.says), 300), s.q)}</p>` : ''}</button>`).join('')}</div>${there(t)}${aside(t, m)}` : there(t) + aside(t, m)
 const BY = { owner: 'You set it', guess: 'A guess by the bot', bot: 'Set by the bot' }
 const about = (t, m, s, shown) => {
   const level = t.priorityBy === 'none' ? '' : t.priority, goal = toward(t, m)
-  const rows = [['Risk', t.risk ? t.risk.map(r => RISK[r] ?? e(r)).join(', ') || 'None' : 'Not stated'],
-    ['Priority', closed(t) ? '' : `<select data-level="${t.n}" data-is="${level}" aria-label="Priority" title="${BY[t.byOwner ? 'owner' : t.priorityBy] ?? 'No priority yet'}">${level ? '' : '<option value="" disabled selected>Not set</option>'}${PRIORITIES.map(p => `<option value="${p}">${LEVELS[p]}</option>`).join('')}${t.priorityBy === 'owner' ? '<option value="bot">Let the bot decide</option>' : ''}</select>`],
-    ['Stage', closed(t) ? '' : t.stage ? e(STEPS[t.stage] ?? t.stage) : 'Not recorded'],
+  const rows = [['Risk', t.risk ? t.risk.map(r => RISK[r] ?? e(r)).join(', ') || 'None' : t.question ? 'Not stated' : ''],
+    ['Priority', closed(t) ? '' : `<select data-level="${t.n}" data-is="${level}" aria-label="Priority" title="${BY[t.byOwner ? 'owner' : t.priorityBy] ?? 'Priority'}">${level ? '' : '<option value="" disabled selected>Choose</option>'}${PRIORITIES.map(p => `<option value="${p}">${LEVELS[p]}</option>`).join('')}${t.priorityBy === 'owner' ? '<option value="bot">Let the bot decide</option>' : ''}</select>`],
+    ['Stage', closed(t) ? '' : t.stage ? e(STEPS[t.stage] ?? t.stage) : ''],
     ['Now', t.now && shown ? `${hl(plain(t.now), s.q)}${t.nowAt ? ` <span class="s">${stamp(t.nowAt)}</span>` : ''}` : ''],
     ['Waiting for', hl(plain(t.waitingFor), s.q)], ['Next', hl(plain(t.next), s.q)], ['Biggest gap', hl(plain(t.worst), s.q)], ['How it ended', hl(plain(t.closeNote), s.q)], ['Came out', e(m.goals?.tasks[t.n]?.outcome)],
     ['Task', nameOf(t) === t.title ? '' : hl(t.title, s.q)], ['In Orca', nameOf(t) === t.name || t.name === t.title ? '' : hl(t.name, s.q)], ['Done when', hl(plain(t.doneMeans), s.q)],
-    ['Goal', goal ? e(goal) : m.goals?.list.length && !closed(t) ? 'Not linked to a goal yet' : ''], ['Bot’s guess', hl(plain(t.guesses), s.q)], ['Changed', hl(plain(t.overturned?.replace(/^\d+（(.*)）$/, '$1')), s.q)]]
+    ['Goal', e(goal)], ['Bot’s guess', hl(plain(t.guesses), s.q)], ['Changed', hl(plain(t.overturned?.replace(/^\d+（(.*)）$/, '$1')), s.q)]]
   return `<ul class="o-about">${rows.filter(r => r[1]).map(([k, v]) => `<li class="o-row"><span class="d">${k}</span><span>${v}</span></li>`).join('')}</ul>${m.can.has('item.open') ? `<button class="o-all" data-item="${t.n}">Open in Orca</button>` : ''}`
 }
 /** Everything he and the bot said about this task, the newest last. */
@@ -157,14 +159,14 @@ const talk = (t, m, s) => {
 
 /** { html, ask, row }: the card, the line with its question and answers, and whether its pictures stand in a row under the text for the public. */
 export const one = (t, m, s, v = null) => {
-  const bot = BOTS[tile(m.board, t.botId)] ?? NOBODY, pub = publicText(t), shown = !!pub, plan = work(t), told = t.steps?.length ? null : trail(t, m, s, sentence(t, m)), rest = plan ?? (pub ? null : told)
+  const bot = BOTS[tile(m.board, t.botId)] ?? NOBODY, pub = publicText(t), shown = !!pub, plan = work(t), told = t.steps?.length ? null : trail(t, m, s, sentence(t, m), lastWords(t, m, s)), rest = plan ?? (pub ? null : told)
   const inWin = !!v && !shown && !(s.swapped && rest), win = pub ?? (inWin || plan), ask = v ? again(t, m, s) : ''
   const box = pub ? [pub[0], pub[1], v ? beside(v, v.films, pub[2]) + under(t, m, v) : pub[2]] : inWin ? windowed(t, m, v, rest?.[1]) : v ? [rest[0], `<span>${rest[1]}</span>${back(v)}`, rest[2]] : rest
   const left = [stepsOf(t) ?? told, both(t)].filter(x => x && (pub || x[0] !== rest?.[0])), text = t.question?.text?.trim(), open = s.folds?.det ?? !!s.q?.trim()
   const more = () => `${part('Older links', older(t, s))}${left.map(x => part(x[1], x[2])).join('')}${part(t.agents.some(works) ? `${many(t.agents.filter(works).length, 'agent')} working` : 'Agents', agents(t, m, s))}${part('You said', some(said(t), 2, 'd-said', s, x => `<li>${hl(x, s.q)}</li>`, 'o-said'))}${part('Checks', some(t.goals, 5, 'd-checks', s, check(s)))}${part('Past results', past(t, m, s))}${part('History', some(told && s.past?.trail ? [] : s.past?.history ?? [], 3, 'd-history', s, x => `<li class="o-row"><span class="d">${stamp(x.at)}</span><span>${STEP[x.to] ?? e(x.to)}</span></li>`))}
 ${text && (t.reason || shown || explained(t.question) !== text) ? part('What the bot wrote', `<div class="long">${note(text, s.q)}</div>`) : ''}${s.past?.ok ? post(s.past.post, s) : ''}${part('About', about(t, m, s, !!win))}${t.talk.length ? `<div id="talk">${part(`Chat with ${e(cut(t.bot, 40))}`, talk(t, m, s))}</div>` : ''}`
   return { ask, row: !!v && shown, html: `<div${v ? ' id="pictured"' : ''} class="one scroll ${box?.[0] ?? 'none'}${v ? ' has' : ''}" data-tile="${tile(m.board, t.botId)}"><div class="o-top"><button class="o-back" data-back>${BACK}Back</button>${top(t)}<span>${began(t, m.now, true)}#${t.n}</span>${ask.replace('>', ' hidden>')}</div>
-${m.told ? line(m.told, m) : ''}<div class="o-lead"><h2 id="t1">${hl(nameOf(t), s.q)}</h2>${t.what ? `<p class="o-what">${hl(plain(t.what), s.q)}</p>` : ''}${links(t, s)}${stands(t, m, s)}${progress(t, m, s, box?.[0] === 'steps', !!v)}${t.question ? '' : hands(t)}<div class="ask">${asked(t, m, s, shown, v, inWin)}</div>${halts(t)}</div>
+${m.told ? line(m.told, m) : ''}<div class="o-lead"><h2 id="t1">${hl(nameOf(t), s.q)}</h2>${t.what ? `<p class="o-what">${hl(plain(t.what), s.q)}</p>` : ''}${links(t, s)}${stands(t, m, s)}${progress(t, m, s, box?.[0] === 'steps', !!v)}${t.question ? '' : hands(t, m)}<div class="ask">${asked(t, m, s, shown, v, inWin)}</div>${halts(t)}</div>
 <div class="o-ground">${ground(bot[3])}${box ? `<div class="o-win"><div class="o-bar">${box[1]}</div>${inWin ? box[2] : `<div class="o-in">${box[2]}</div>`}</div>` : ''}</div>
 <p class="o-by">${mark(bot)}<b>${e(cut(t.bot, 40))}</b>${t.doing ? `<span>${hl(plain(t.doing), s.q)}</span>` : ''}</p>${came(t, m)}
 <div class="o-det"><button class="o-more" data-fold="det" data-on="${open ? '' : 1}" aria-expanded="${open}">Details${CHEV}</button>${open ? `<div class="o-in2">${more()}</div>` : ''}</div></div>` }

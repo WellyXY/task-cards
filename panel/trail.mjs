@@ -1,6 +1,6 @@
 // Steps for a card whose bot wrote none: what Orca recorded (src/trail.mjs), the newest rows and how it stands now. No DOM.
 import { ANSWER, closed, columnOf, HOW } from './adapt.mjs'
-import { cut, hl, plain, sign as mark, TICK } from './view.mjs'
+import { cut, e, hl, plain, rich, sign as mark, TICK } from './view.mjs'
 
 const SHOWN = 5, z = n => String(n).padStart(2, '0'), vh = s => `<span class="vh">${s}</span>`
 /** Only the hour when it was today, as on the cards. */
@@ -27,9 +27,10 @@ const row = (t, m, s) => x => {
   return `<li class="${x.is ?? (sign === TICK ? 'done' : 'dot')}${on ? ' open' : ''}"><span class="m">${sign}</span>${long ? `<button class="w" data-fold="${key}" data-on="${on ? '' : 1}" aria-expanded="${on}">${body}</button>` : `<span class="w">${body}</span>`}${when(x.at, m.now)}</li>`
 }
 
-/** ['steps', 'Steps', html]. `says`: the one sentence of the card now. Until the records are read only the last row is there. */
-export const trail = (t, m, s, says) => {
-  const got = s.past?.ok ? s.past.trail : null, rows = (got?.rows ?? []).filter(x => SAYS[x.k]), over = closed(t), end = got?.end
+/** ['steps', 'Steps', html]. `says`: the one sentence of the card now. Until the records are read only the last row is there.
+ *  `words`: what the bot said last, { text, at }. It goes first, whole, and is then no row of its own. */
+export const trail = (t, m, s, says, words = null) => {
+  const got = s.past?.ok ? s.past.trail : null, rows = (got?.rows ?? []).filter(x => SAYS[x.k] && !(words && x.k === 'wrote' && x.at === words.at)), over = closed(t), end = got?.end
   const now = t.status === 'in_progress' && columnOf(t) === 'do' && !t.agents.some(a => a.stuck)
   // An agent that runs has its own row; the last one does not repeat its name, nor the wait or the state just above it.
   const own = says && rows.some(x => (x.is === 'run' || HOW[x.is] && !BAD.includes(x.is)) && plain(x.text) === says) ? '' : says
@@ -41,5 +42,6 @@ export const trail = (t, m, s, says) => {
   const before = twice ? rows.slice(0, -1) : rows, all = !!s.folds?.['tr-all'], hidden = Math.max(0, before.length - SHOWN), l = all ? before : before.slice(-SHOWN)
   const more = hidden ? `<button class="o-all" data-fold="tr-all" data-on="${all ? '' : 1}" aria-expanded="${all}">${all ? 'Show fewer' : `Show ${hidden} earlier`}</button>${all && got.more ? `<p class="s">${got.more} older not shown. Open in Orca to see them.</p>` : ''}` : ''
   const state = t.status === 'done' ? 'done' : now ? 'now' : 'later'
-  return ['steps', 'Steps', `${more}<ul class="o-steps o-trail">${l.map(row(t, m, s)).join('')}<li class="${state} end"><span class="m">${state === 'done' ? TICK : '<i></i>'}</span><span class="w">${text === STATUS[t.status] ? '' : vh(`${STATUS[t.status] ?? 'Now'}: `)}${hl(cut(text, 600), s.q)}</span>${when(at, m.now)}</li></ul>`]
+  const last = words ? `<div class="o-last"><p class="s">${e(cut(t.bot, 40))} ${when(words.at, m.now)}</p>${rich(words.text, s.q)}</div>` : ''
+  return ['steps', words ? 'Latest' : 'Steps', `${last}${more}<ul class="o-steps o-trail">${l.map(row(t, m, s)).join('')}<li class="${state} end"><span class="m">${state === 'done' ? TICK : '<i></i>'}</span><span class="w">${text === STATUS[t.status] ? '' : vh(`${STATUS[t.status] ?? 'Now'}: `)}${hl(cut(text, 600), s.q)}</span>${when(at, m.now)}</li></ul>`]
 }

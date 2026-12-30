@@ -8,6 +8,8 @@ const cut = (s, max) => [...s].length > max ? [...s].slice(0, max).join('') + '�
 const flat = s => String(s ?? '').replace(/@"[^"\n]*"/g, '').replace(/\[([^\]\n]+)\]\([^)\n]+\)/g, '$1').replace(/^[ \t]*(?:#+|>|[-*])[ \t]+/gm, '').replace(/\s+/g, ' ').trim()
 /** The first line with words in it; a very short one, a heading for example, brings the next along. */
 const first = (s, least = 8) => { let out = ''; for (const x of String(s ?? '').split('\n').map(flat)) { if (x) out += (out && ' ') + x; if ([...out].length >= least) break } return cut(out, FIRST) }
+/** All of it with its lines, without a file's path. */
+const tidy = s => cut(s.replace(/@"[^"\n]*"/g, '').replace(/\n{3,}/g, '\n\n').trim(), LONG)
 /** What he said, as a bot wrote it down: the line, or only what is quoted when it is quoted; what follows is the bot's. */
 const quoted = s => { const x = /^\s*You said in chat[：:]\s*(?:「([^]*?)」(?=[^」]*$|。|$)|([^\n]*))/.exec(s); return x ? flat(x[1] ?? x[2]) : '' }
 
@@ -23,8 +25,8 @@ export const did = e => {
   const said = quoted(text), asks = (d.ask?.questions ?? []).map(q => flat(q.prompt)).filter(Boolean).join(' / ')
   const out = [...said ? [row('said', { text: cut(said, LONG) })] : [], ...asks ? [row('asked', { text: cut(asks, LONG) })] : []]
   if (out.length || /^\s*判決[：:]/.test(text)) return out
-  const own = first(text.replace(/^[ \t]*判決[：:].*$/gm, '')), bare = /^[ \t]*判決[：:]/m.test(text) && /[：:]$/.test(own) // only the heading of verdicts
-  return own && !bare ? [row('wrote', { text: own })] : []
+  const words = text.replace(/^[ \t]*判決[：:].*$/gm, ''), own = first(words), bare = /^[ \t]*判決[：:]/m.test(text) && /[：:]$/.test(own) // only the heading of verdicts
+  return own && !bare ? [row('wrote', { text: own, whole: tidy(words) })] : []
 }
 
 const second = at => Math.floor(at / 1e3) // Orca keeps an agent's start only to the second
@@ -61,6 +63,6 @@ export const trailOf = (i, log, past, live = []) => {
   // His "now" counts as how it ended only when it was written with the closing or after it. An older one tells of work that went on.
   const wrote = log.findLast(e => e.what === 'now')?.at, at = i.closedAt ?? shut?.at ?? null
   const card = fields(i.about) // the conclusion the bot wrote for the Done list goes first, then its closing sentence
-  return { rows: once.slice(-MOST).map(({ id, ...e }) => e), more: Math.max(0, once.length - MOST), since: last?.at ?? l[0]?.at ?? null,
+  return { rows: once.slice(-MOST).map(({ id, whole, ...e }) => e), more: Math.max(0, once.length - MOST), since: last?.at ?? l[0]?.at ?? null,
     ...closed && { end: { at, text: cut(flat(card?.result), LONG) || first(i.closeNote, 1) || shut?.text || (wrote && at && wrote > at - NEAR ? cut(flat(card?.now), LONG) : '') || null } } }
 }

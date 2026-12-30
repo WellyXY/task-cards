@@ -21,7 +21,6 @@ export const board = ({ read, readItem = async () => {}, memo = {}, store, chang
   let chats = {}, full = null, state = { ok: false, error: 'Not read yet', at: 0 }, all = [], items = new Map(), reading = null, again = null, timer = null, dueAt = 0, askedAt = -Infinity, readAt = -Infinity, stopped = false, look = store.look(), saidAt = 0
   const states = new Map(), known = new Map() // known: whose each running agent is
   let lookError = null
-  const before = new Map() // the bots an item belonged to earlier: a panel may still show one of them
   memo.since = look.since ?? null
 
   const refresh = () => reading ?? (reading = (async () => {
@@ -39,7 +38,6 @@ export const board = ({ read, readItem = async () => {}, memo = {}, store, chang
       for (const a of [...full.cards.flatMap(c => c.agents), ...full.loose.agents]) known.set(a.id, { items: a.items, by: a.by })
       state = { ok: true, ...fitBoard({ ...full, notes }) }
       all = kept.all
-      for (const i of S.items) { const was = items.get(i.n)?.botId; if (was && was !== i.botId) before.set(i.n, [...before.get(i.n) ?? [], was]) }
       items = new Map(S.items.map(i => [i.n, i])); chats = S.agents
     } catch (e) {
       state = { ok: false, error: e.message, at: now(), lastOk: state.ok ? state.at : state.lastOk ?? null }
@@ -86,7 +84,6 @@ export const board = ({ read, readItem = async () => {}, memo = {}, store, chang
     refresh, soon,
     /** A read that began after this was asked; one already on its way may have missed what just changed. */
     fresh: async () => { if (reading) await reading; return refresh() },
-    had: (n, bot) => before.get(n)?.includes(bot) ?? false,
     /** An agent event: only a new state is urgent. */
     heard: ({ paneKey, state: to }) => { const was = states.get(paneKey); states.set(paneKey, to); soon(was === to ? BUSY_GAP : GAP) },
     /** `anew`: he asked for it to be read now, so what was read a moment ago, or began to be, is not the answer. */

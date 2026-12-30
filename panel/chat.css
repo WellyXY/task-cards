@@ -51,6 +51,9 @@
 /* The chat itself says what went wrong; for a screen reader the word stays with the box. */
 :is(.chat-list #say,.chat-card #write) .oops{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
 
+/* What is in the box was written for another bot, or before the question that is there now. */
+.hold{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:9px 0 5px;font-size:var(--s);line-height:18px;color:var(--x-dim)}.hold[hidden]{display:none}.hold p{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}.hold b{color:var(--x-amber)}.hold .btn{flex:none;max-width:100%;height:28px;padding:0 10px;border:0;border-radius:8px;background:var(--x-btn);color:var(--x-hi);font-size:var(--s);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hold .btn:hover{background:var(--x-btnh)}.chat-card .hold{padding:10px 16px 4px}
+
 /* While it is closed */
 #told{padding:0 12px 8px;border:0}.told{display:flex;align-items:center;gap:8px;width:100%;height:34px;min-width:0;padding:0 10px;border-radius:9px;background:var(--x-field);color:var(--x-dim);text-align:left;font-size:var(--m);line-height:20px}.told:hover{background:var(--x-btn)}.told b{color:var(--x-hi);white-space:nowrap;flex:none}.told>svg{width:18px;height:18px}.told.said>span{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--x-dim)}.told>svg:last-child{width:12px;height:12px;margin-left:auto}.told.bad>svg:first-child{width:14px;height:14px;color:var(--x-red)}.one>.told{margin:0 0 14px}
 .msgs .msg:last-child{margin-bottom:12px}

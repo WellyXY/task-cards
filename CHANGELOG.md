@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.15.0
+
+Works right after you install it. Nothing to set up, and nothing to tell your bots.
+
+- A card whose bot wrote no steps shows the last thing the bot wrote on the item. Cards no longer say what is missing.
+- A bot that works in its own chat, with no item open, has its own card.
+- More working agents are counted, also those in a workspace Orca does not list.
+- The top says when the list was last read, with a button to read it now.
+- The first screen says what will show up when there are no tasks or no bots yet.
+- The list fits every width and looks like the rest of Orca.
+- A card you replied to moves to In progress while an agent works on it.
+- A message you have half typed stays when the list is read again.
+- On the full page a column stays where you scrolled it when another card moves.
+- Wrong and missing texts in the list are fixed.
+
 ## 0.14.1
 
 - Smaller intro GIF, so the plugin downloads faster. Nothing else changed.
