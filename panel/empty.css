@@ -1,0 +1,11 @@
+/* An empty section, on both pages. Its heading is the one every section has, with a 0: only the line under it is styled here, on the left edge of that heading. */
+/* `.none` in rows.css is for a text on a card. */
+.none:where(.col){color:inherit}
+[data-place=side] .bare .empty{padding:0 var(--side) 14px}[data-place=side] .bare.do .empty{padding:0;grid-column:1/-1}[data-place=side] .bare.you .empty{padding-inline:16px}[data-place=side] .low>.bare .empty{padding-top:10px}
+[data-place=full] .bare .empty{padding:2px 9px 12px}[data-place=full] .bare:is(.wait,.done) .empty{margin-inline:var(--side) 0;padding:8px 0 12px}
+@container board (max-width:480px){[data-place=side] .bare.you .empty{padding-inline:14px}}
+
+/* Nobody has an item yet */
+.first{max-width:460px;padding:20px var(--side,14px) 24px;font-size:var(--m);line-height:20px;color:var(--t2);text-wrap:pretty}
+.first h2{margin-bottom:6px;font-size:16px;line-height:24px;font-weight:600;color:var(--t1)}.first p+p{margin-top:8px}
+.first blockquote{margin:8px 0 12px;padding:10px 12px;border-radius:8px;background:var(--goh);color:var(--t1);user-select:text}
