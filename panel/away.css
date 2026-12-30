@@ -3,9 +3,9 @@
 .aw-do{position:relative;z-index:1;opacity:0;pointer-events:none;color:var(--t3);font-size:var(--m);line-height:20px;border-radius:7px}.aw-do::before{content:"";position:absolute;inset:-4px -6px}.aw-do:hover{color:var(--t1)}
 .aw-do svg{display:block}.aw-do[data-restore]::before{inset:-4px}
 @media(hover:hover){body:not(.talking) .card:is(:hover,:has(:focus-visible)) .aw-do{opacity:1;pointer-events:auto}body:not(.talking) .card:is(:hover,:has(:focus-visible)) .aw>.ref{visibility:hidden}}
-.aw-all{display:flex;align-items:center;margin-left:auto;height:28px;padding:0 6px;border-radius:7px;font-size:var(--m);line-height:20px;color:var(--t3);white-space:nowrap}.aw-all:hover{color:var(--t1);background:var(--goh)}.aw-all svg{display:none}
+.aw-all{display:flex;align-items:center;margin-left:auto;height:24px;padding:0 6px;border-radius:var(--r6);font-size:var(--s);line-height:16px;color:var(--t3);white-space:nowrap}.aw-all:hover{color:var(--t1);background:var(--goh)}.aw-all svg{display:none}
 /* Clear of the strip at the right where Orca's own button floats. */
-.L .aw-all{margin-right:calc(var(--gut) - var(--side))}
+.L .aw-all{margin-right:-6px}
 .aw-in{display:flex;align-items:center;gap:6px;height:36px;color:var(--t3);font-size:var(--m);line-height:20px}.aw-in:hover{color:var(--t1)}.aw-in svg,.aw-back svg{width:12px;height:12px}
 .L .aw-in{margin:8px var(--side) 0}.list>.aw-in{margin-left:8px}
 .away>.head{gap:0}.aw-back{display:flex;align-items:center;gap:4px;height:28px;margin:0 12px 0 -4px;padding:0 6px 0 2px;border-radius:7px;font-size:var(--m);line-height:20px;color:var(--t3)}.aw-back:hover{color:var(--t1);background:var(--goh)}

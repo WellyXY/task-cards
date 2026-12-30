@@ -1,0 +1,30 @@
+/* Orca's own look, for the list on both pages: what stands here is what its side bar and its own list of bot items use. The opened card and the chat have colors of their own.
+   The colors come from Orca's theme; what is after a comma is for an Orca that gives none. Only four are written here, because a plugin is not told them: its side bar's ground, and the orange, green and rose it marks a state with.
+   Its sizes: 12/16 at 600 a section, 13/20 a name, 12/18 what is under it, 11 a chip. Its corners: 10 a card, 8 a button or a field, 6 a row. */
+:root{--r:var(--orca-radius,.625rem);--r8:calc(var(--r)*.8);--r6:calc(var(--r)*.6);
+--ground:color-mix(in srgb,var(--orca-foreground,#0a0a0a) 2%,var(--orca-background,#fff))}
+.dark{--ground:var(--orca-card,#171717)}
+[data-place=full]{--ground:var(--orca-background,#fff)}[data-place=full].dark{--ground:var(--orca-background,#0a0a0a)}
+body{background:var(--ground)}
+:is(#app>header,#who,#find,#top,#told,#hint,#board,aside){--page:var(--ground);--l:13px;
+--t1:var(--orca-foreground,#0a0a0a);--t2:color-mix(in srgb,var(--t1) 85%,var(--page));--t3:var(--orca-muted-foreground,#696969);--t4:var(--t3);--focus:var(--orca-ring,#a1a1a1);
+--line:var(--orca-border,#e5e5e5);--rule:var(--line);--edge:var(--orca-input,#e5e5e5);--open:var(--orca-ring,#a1a1a1);--rest:color-mix(in srgb,var(--t1) 14%,var(--page));
+--field:color-mix(in srgb,var(--t1) 5%,var(--page));--fieldl:var(--edge);--fieldf:var(--focus);--goh:color-mix(in srgb,var(--t1) 6%,transparent);--gray:color-mix(in srgb,var(--t1) 8%,var(--page));
+--tile:var(--orca-background,#fff);--tileh:color-mix(in srgb,var(--t1) 3%,var(--tile));--col:color-mix(in srgb,var(--t1) 3%,var(--page));
+--btn:var(--orca-background,#fff);--btnl:var(--edge);--btnh:var(--orca-accent,#f5f5f5);--main:var(--orca-primary,#171717);--maint:var(--orca-primary-foreground,#fafafa);--mainh:color-mix(in srgb,var(--main) 90%,var(--page));
+--amber:#ca3500;--green:#147638;--rose:#c70036;--red:var(--orca-destructive,#e40014);
+--ask:color-mix(in srgb,#ff6900 5%,var(--page));--askh:color-mix(in srgb,#ff6900 9%,var(--page));--askl:color-mix(in srgb,#ff6900 24%,transparent);
+--pick:var(--ask);--pickl:var(--askl);--pickr:var(--askl);--tick:var(--t3);--mark:var(--page);--tag:color-mix(in srgb,#ff6900 12%,transparent);--tagt:var(--amber);--on:var(--tag);--onl:var(--amber);--ont:var(--t1);--ons:var(--t2);--draft:var(--field);
+color:var(--t2);font-family:var(--orca-font-sans,var(--font))}
+.dark :is(#app>header,#who,#find,#top,#told,#hint,#board,aside){--t1:var(--orca-foreground,#f0f0f0);--t3:var(--orca-muted-foreground,#acacac);--focus:var(--orca-ring,#737373);--line:var(--orca-border,#ffffff12);--edge:var(--orca-input,#ffffff26);--open:var(--orca-ring,#737373);
+--tile:color-mix(in srgb,var(--t1) 4%,var(--page));--tileh:color-mix(in srgb,var(--t1) 7%,var(--page));--btn:color-mix(in srgb,var(--t1) 6%,var(--page));--btnh:color-mix(in srgb,var(--t1) 12%,var(--page));--main:var(--orca-primary,#e5e5e5);--maint:var(--orca-primary-foreground,#171717);
+--amber:#ffb86a;--green:#86efac;--rose:#ffccd3;--red:var(--orca-destructive,#ff6568)}
+.dark[data-place=full] :is(#board,aside){--col:var(--orca-card,#171717);--tile:color-mix(in srgb,var(--t1) 5%,var(--col));--tileh:color-mix(in srgb,var(--t1) 9%,var(--col))}
+
+/* Orca's button, the small one, and its plain one with a border */
+:is(#app>header,#find,#top,#told,#hint,#board) .btn{border-radius:var(--r8)}
+.col.you>.head .btn{height:28px;padding:0 10px;border-color:var(--main);font-size:12px;line-height:16px;background:var(--main);color:var(--maint)}.col.you>.head .btn:hover{background:var(--mainh)}
+
+/* How much a task matters: Orca's chip for the state of an item, and its rose for the one that has a color. */
+.pr{justify-self:start;width:fit-content;height:20px;padding:0 7px;border:1px solid var(--pl,var(--line));border-radius:10px;background:var(--pf,transparent);color:var(--pt,var(--t3));font-size:11px;font-weight:500;line-height:18px;white-space:nowrap}
+.pr.h{--pf:color-mix(in srgb,#ff2056 10%,transparent);--pl:color-mix(in srgb,#ff2056 30%,transparent);--pt:var(--rose)}.pr.m{--pf:var(--gray);--pt:var(--t1)}

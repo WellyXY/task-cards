@@ -1,22 +1,13 @@
-/* The side panel only; the full page has full.css. The line on top, the message box while the chat is closed, and the list. The approved design: each section has its own form.
-   The words are in Orca's own color. The ground is the one of the opened card (--o-bg in one.css), so opening a card changes nothing behind it; Orca's own
-   background is nearly black in its dark theme, and the floor under Waiting could not be seen on it. */
-:root{--ground:#fbfbfc}.dark{--ground:#1a1a1b}body{background:var(--ground)}
-.L{--page:var(--ground);--t1:var(--orca-foreground,#0a0a0a);--focus:var(--orca-ring,#a1a1a1);--t2:color-mix(in srgb,var(--t1) 82%,var(--page));--t3:color-mix(in srgb,var(--t1) 65%,var(--page));--t4:var(--t3);
---field:color-mix(in srgb,var(--t1) 6%,var(--page));--line:color-mix(in srgb,var(--t1) 10%,var(--page));--col:var(--field);--edge:color-mix(in srgb,var(--t1) 15%,var(--page));--goh:color-mix(in srgb,var(--t1) 5%,transparent);
---work:color-mix(in srgb,var(--t1) 3%,var(--page));--workl:var(--line);--floor:var(--field);
---ask:#fdebcd;--askh:#fae2ba;--askl:#c98f3a66;--amber:#824a00;--askt:#4a3414;--all:#7a4700;--allh:#633900;--allt:#fff;--green:#1c7a42;
---side:16px;--gut:64px;color:var(--t2);font-family:var(--orca-font-sans,var(--font));font-variant-numeric:tabular-nums}
-.dark .L{--page:var(--ground);--t1:var(--orca-foreground,#f0f0f0);--focus:var(--orca-ring,#737373);--work:var(--field);--workl:transparent;--floor:color-mix(in srgb,var(--page) 68%,#000);
---ask:#3a2a12;--askh:#46341a;--askl:#7a5a2a66;--amber:#f0bd80;--askt:#f3e4cd;--all:#5d451f;--allh:#6d5226;--allt:#fff3e0;--green:#78c493}
+/* The side panel only; the full page has full.css. The line on top, the message box while the chat is closed, and the list. The approved design: each section has its own form. Its colors and sizes are in orca.css. */
+:root{--side:16px;--gut:64px}.L{font-variant-numeric:tabular-nums}
 .L :focus-visible{outline-offset:1px;border-radius:6px}
 
 /* On top */
 header.L{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding-right:10px}.L h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #sum{min-width:0;height:44px;display:flex;align-items:center;gap:4px;padding-left:var(--side);white-space:nowrap}
-#sum>*{height:28px;display:flex;align-items:center;border-radius:7px}#sum .n{gap:9px;color:var(--t1);padding:0 8px;margin-left:-8px}#sum .you{display:block;padding:0 8px;color:var(--amber)}#sum button:hover,.tool:hover,.tool[aria-expanded=true]{background:var(--goh)}
+#sum>*{height:28px;display:flex;align-items:center;border-radius:var(--r8)}#sum .n{gap:9px;color:var(--t1);padding:0 8px;margin-left:-8px}#sum .you{display:block;padding:0 8px;color:var(--amber)}#sum button:hover,.tool:hover,.tool[aria-expanded=true]{background:var(--goh)}
 svg.v{width:10px;height:10px;stroke-width:1.5;color:var(--t3)}[aria-expanded=true]>svg.v{transform:rotate(180deg)}
-.tools{display:flex;align-items:center;color:var(--t3);white-space:nowrap}.tool{display:flex;align-items:center;gap:7px;height:28px;padding:0 6px;border-radius:7px;color:var(--t3);font-size:var(--m);line-height:20px;font-weight:var(--b)}.tool:hover{color:var(--t1)}.tool span,.more-tools{display:none}#extra{display:contents}
+.tools{display:flex;align-items:center;color:var(--t3);white-space:nowrap}.tool{display:flex;align-items:center;gap:7px;height:28px;padding:0 6px;border-radius:var(--r8);color:var(--t3);font-size:var(--m);line-height:20px;font-weight:var(--b)}.tool:hover{color:var(--t1)}.tool span,.more-tools{display:none}#extra{display:contents}
 .tools svg{stroke-width:1.5}
 /* How an agent is doing: a ring runs, grey it goes on by itself later, a triangle waits for him, a square stopped. The same ring stands at the total. */
 .mark{flex:none;position:relative;width:12px;height:12px;border-radius:50%;border:2px solid var(--green);border-top-color:transparent}.mark:is(.off,.asked,.helpers,.paused,.unclear){border:1.5px solid var(--t3)}
@@ -27,11 +18,11 @@ svg.v{width:10px;height:10px;stroke-width:1.5;color:var(--t3)}[aria-expanded=tru
 #who{flex:none;margin:0 var(--side) 12px;max-height:200px;overflow:auto;scrollbar-width:none}#who button{display:flex;gap:9px;width:100%;min-height:28px;padding:4px 0;color:var(--t1)}#who .mark{margin-top:4px}#who span{min-width:0}#who em{color:var(--t3);margin-left:8px}#who button:hover span{text-decoration:underline;text-underline-offset:3px}
 
 /* How long it runs, at the right end of its line; and when the task began, at the right end of the title. Each has a width of its own, so that no word moves while it counts. */
-.L .ran{flex:none;min-width:56px;margin-left:auto;text-align:right;line-height:20px;color:var(--t3);white-space:nowrap}.ags li:has(>.ran){display:flex}.ags li:has(>.ran)>button{flex:1;min-width:0;max-width:none}
-.L .began{flex:none;order:1;font-weight:400;font-size:var(--m);line-height:20px;color:var(--t3);white-space:nowrap}
+.L .ran{flex:none;min-width:52px;margin-left:auto;text-align:right;font-size:var(--s);line-height:20px;color:var(--t3);white-space:nowrap}.ags li:has(>.ran){display:flex}.ags li:has(>.ran)>button{flex:1;min-width:0;max-width:none}
+.L .began{flex:none;order:1;font-weight:400;font-size:var(--s);line-height:20px;color:var(--t3);white-space:nowrap}
 
 /* The message box, in its place here; chat.css has it while the chat is open */
-#say{order:1;grid-column:1/-1;min-height:36px;margin:0 calc(var(--side) - 10px) 14px var(--side);display:flex;flex-wrap:wrap;align-items:center;padding:0 5px 0 11px;border-radius:9px;background:var(--field)}
+#say{order:1;grid-column:1/-1;min-height:32px;margin:0 calc(var(--side) - 10px) 12px var(--side);display:flex;flex-wrap:wrap;align-items:center;padding:0 3px 0 10px;border-radius:var(--r8);background:var(--field)}
 #say :focus-visible,#write :focus-visible{outline:0}#say select:focus-visible,.go:focus-visible{outline:2px solid var(--focus)!important;outline-offset:0}
 #say label{display:flex;align-items:center;gap:5px;min-width:0}#say label svg{width:10px;height:10px;color:var(--t3);pointer-events:none}
 #say select{appearance:none;color:var(--t1);max-width:150px;text-overflow:ellipsis;border-radius:4px;font-weight:var(--b);field-sizing:content}option{background:var(--field);color:var(--t1)}
@@ -41,25 +32,25 @@ svg.v{width:10px;height:10px;stroke-width:1.5;color:var(--t3)}[aria-expanded=tru
 .go{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:var(--t3);flex:none}.go:hover{background:var(--goh);color:var(--t1)}.busy .go{opacity:.4}
 .chat-list #say{--t1:#18181a;--t3:#56555c;--t4:#66656d;--focus:#2f6fce;font-family:var(--font)}.dark .chat-list #say{--t1:#f2f2f3;--t3:#a3a3a8;--t4:#a3a3a8;--focus:#8fb7f0}
 
-#find{flex:none;padding:0 var(--side) 14px}#q{display:block;width:100%;max-width:520px;height:36px;padding:0 11px;border-radius:9px;background:var(--field);color:var(--t1)}#q:focus{outline:0;box-shadow:0 0 0 1px var(--t3)}
+#find{flex:none;padding:0 var(--side) 14px}#q{display:block;width:100%;max-width:520px;height:32px;padding:0 10px;border-radius:var(--r8);background:var(--field);color:var(--t1)}#q:focus{outline:0;box-shadow:0 0 0 1px var(--t3)}
 #ways{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin-top:10px;align-items:baseline}#ways>span{color:var(--t4)}#ways div{display:flex;flex-wrap:wrap;gap:4px}
 #ways button{padding:2px 8px;border-radius:7px;color:var(--t2)}#ways button span{color:var(--t4)}#ways button:hover{background:var(--goh)}#ways button[aria-pressed=true]{background:var(--edge);color:var(--t1)}
 #top{flex:none;padding:0 var(--side) 12px;color:var(--t3)}#top p+p{margin-top:4px}.only{display:flex;flex-wrap:wrap;gap:0 14px}.only b{color:var(--amber);font-weight:400}
 #told.L{flex:none;padding:0 var(--side) 14px}
 
 /* Approve all, inside the block of what needs him */
-.pick{display:flex;flex-direction:column;overflow:clip;border-radius:0 0 12px 12px}
-.foot{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;position:sticky;top:0;z-index:2;padding:9px 16px 10px;border-bottom:1px solid var(--pickr);background:var(--pick)}.foot>span{flex:1;font-size:var(--s);line-height:16px;color:var(--t3)}.foot .why{flex:1 0 100%;font-size:var(--s);line-height:16px;color:var(--amber)}
+.pick{display:flex;flex-direction:column;overflow:clip;border-radius:0 0 calc(var(--r) - 1px) calc(var(--r) - 1px)}
+.foot{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;position:sticky;top:0;z-index:2;padding:9px 16px 10px;border-bottom:1px solid var(--pickr);background:var(--pick)}.foot>span{flex:1 1 86px;font-size:var(--s);line-height:16px;color:var(--t3)}.foot .why{flex:1 0 100%;font-size:var(--s);line-height:16px;color:var(--amber)}
 .pick .hint{padding:10px 0 8px;font-size:var(--s);line-height:16px;color:var(--t3)}.rows{padding:0 16px 6px}
 
 /* The list. What is wide or narrow is the room it has: beside an open card on the full page it has less. */
 .page{flex:1;display:flex;min-height:0;position:relative}#board{flex:1;min-width:0;display:flex;container:board/inline-size}
 #cards{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden auto;overflow-anchor:none;scrollbar-width:none}#cards.old{opacity:.6}
-.col{position:relative}.head{position:sticky;top:0;z-index:2;display:flex;align-items:center;height:48px}
-.head h2{font-size:18px;line-height:24px;font-weight:600;letter-spacing:-.01em;color:var(--t1)}.head>b{margin-left:8px;font-size:18px;line-height:24px;font-weight:400;color:var(--t3)}
+.col{position:relative}.head{position:sticky;top:0;z-index:2;display:flex;align-items:center;height:36px}
+.head h2{font-size:12px;line-height:16px;font-weight:600;color:var(--t3)}.head>b{margin-left:6px;font-size:12px;line-height:16px;font-weight:400;color:var(--t3)}
 /* All of a card opens it, but for a strip at the right, where Orca's own button floats. */
-.card{position:relative;--stop:48px}.nm{max-width:100%;justify-self:start}.nm b{display:block;font-weight:inherit;text-wrap:pretty;color:var(--t1)}button.nm::after{content:"";position:absolute;inset:0 var(--stop) 0 0;border-radius:8px}button.nm:focus-visible{outline:0}button.nm:focus-visible::after{outline:2px solid var(--focus);outline-offset:-2px}
-.who{display:flex;align-items:center;gap:7px;min-width:0;color:var(--t3);white-space:nowrap}.who .ic{width:18px;height:18px;padding:2px;border-radius:5px;background:color-mix(in srgb,var(--c) 18%,transparent)}.who .ic :is(path,circle):not(.o){fill:var(--c);stroke:none}.who .ic circle+circle{opacity:.55}.who i em{margin-right:7px}
+.card{position:relative;--stop:48px}.nm{max-width:100%;justify-self:start}.nm b{display:block;font-weight:inherit;text-wrap:pretty;color:var(--t1)}button.nm::after{content:"";position:absolute;inset:0 var(--stop) 0 0;border-radius:var(--r6)}button.nm:focus-visible{outline:0}button.nm:focus-visible::after{outline:2px solid var(--focus);outline-offset:-2px}
+.who{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;font-size:var(--s);color:var(--t3);white-space:nowrap}.who i{flex:none}.who .ic{width:16px;height:16px;padding:2px;border-radius:4px;background:color-mix(in srgb,var(--c) 18%,transparent)}.who .ic :is(path,circle):not(.o){fill:var(--c);stroke:none}.who .ic circle+circle{opacity:.55}.who i em{margin-right:7px}
 .says{text-wrap:pretty}.from{color:var(--t3)}
 .ags{line-height:20px}.ags button{position:relative;z-index:1;display:flex;gap:9px;max-width:calc(100% - 48px);border-radius:5px;color:inherit}.ags li+li{margin-top:3px}.ags button:hover .job,.ags .rest:hover{text-decoration:underline;text-underline-offset:3px}
 .ags .mark{margin-top:4px}.ags .mark:is(.permission,.stopped,.problem){margin-top:5px}.ags button>span{min-width:0}.job{white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.ags em{display:block;color:var(--t3)}.ags em.permission{color:var(--amber);font-weight:var(--b)}.ags em.stopped:not(.taken){color:var(--red);font-weight:var(--b)}.ags .rest{padding-left:21px;color:var(--t3)}
@@ -67,55 +58,62 @@ svg.v{width:10px;height:10px;stroke-width:1.5;color:var(--t3)}[aria-expanded=tru
 .L .empty{padding:0 var(--side) 12px;font-size:var(--m);line-height:20px;color:var(--t3)}.low>.empty,.found .empty{padding-top:24px}
 
 /* 1. Needs you: one block, the questions in larger words */
-.you.col{margin:0 var(--side) 14px;border-radius:12px;background:var(--ask);color:var(--askt);--youl:var(--askl);--pick:var(--ask);--pickr:var(--askl);--t3:var(--askt);--t4:var(--askt)}
+.you.col{margin:0 var(--side) 12px;border:1px solid var(--askl);border-radius:var(--r);background:var(--ask)}
 /* Not pinned, unlike the others: over its own rows it would show a number and hide what it counts. */
-.you>.head{position:relative;height:52px;padding:4px 10px 0 16px}.you>.head :is(h2,b){color:var(--amber)}
-.you>.head .btn{margin-left:auto;height:30px;padding:0 13px;border:0;border-radius:8px;font-size:var(--m);line-height:20px;background:var(--all);color:var(--allt)}.you>.head .btn:hover{background:var(--allh)}
-.you .card{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;padding:14px 16px}.you .card:first-child{padding-top:10px}.you .card>*{grid-column:1/-1}.you .card>.nm{grid-area:1/1}.you .card>.who{grid-area:1/2;align-self:start;line-height:22px;color:var(--askt)}
-.you .card+.card::before{content:"";position:absolute;left:16px;right:16px;top:0;border-top:1px solid var(--askl)}.you .card:last-child{border-radius:0 0 12px 12px}.you .card:is(:hover,.open):not(.nocard){background:var(--askh)}
-.you .nm{font-size:16px;line-height:22px;font-weight:600}.you .card>p:not(.nm,.who){margin-top:3px;font-size:14px;line-height:21px;text-wrap:pretty}.you .card>.q{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.you .card>p.ok{color:var(--green)}.you .card>p.red{color:var(--red)}.you .ags{margin-top:7px}
-.unfold{display:flex;align-items:center;gap:7px;height:32px;margin:0 0 8px 8px;padding:0 10px 0 8px;border-radius:8px;color:var(--amber);font-weight:var(--b)}.unfold:hover{background:var(--askh)}.unfold svg.v{color:inherit}
+.you>.head{position:relative;height:44px;padding:2px 8px 0 14px}.you>.head :is(h2,b){color:var(--amber)}
+.you>.head .btn{margin-left:auto}
+.you .card{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;padding:10px 14px}.you .card:first-child{padding-top:4px}.you .card>*{grid-column:1/-1}.you .card>.nm{grid-area:1/1}.you .card>.who{grid-area:1/2;align-self:start;line-height:20px}
+.you .card+.card::before{content:"";position:absolute;left:14px;right:14px;top:0;border-top:1px solid var(--askl)}.you .card:last-child{border-radius:0 0 var(--r) var(--r)}.you .card:is(:hover,.open):not(.nocard){background:var(--askh)}
+.you .nm{font-size:13px;line-height:20px;font-weight:var(--b)}.you .card>p:not(.nm,.who){margin-top:1px;font-size:13px;line-height:20px;text-wrap:pretty}.you .card>.q{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.you .card>p.ok{color:var(--green)}.you .card>p.red{color:var(--red)}.you .ags{margin-top:7px}
+.unfold{display:flex;align-items:center;gap:7px;height:28px;margin:0 0 8px 6px;padding:0 10px 0 8px;border-radius:var(--r8);font-size:var(--s);color:var(--amber);font-weight:var(--b)}.unfold:hover{background:var(--askh)}.unfold svg.v{color:inherit}
 
 .picking>.head{position:static}.picking>.list{display:none}
 
-/* 2. In progress: tiles side by side */
-.do.col{padding:0 var(--side);margin-bottom:28px}.do>.head{background:var(--page)}.do>.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.do .card{display:flex;flex-direction:column;align-items:flex-start;min-height:112px;padding:12px 14px;border-radius:12px;background:var(--work);box-shadow:inset 0 0 0 1px var(--workl)}.do .card:is(:hover,.open):not(.nocard){background:color-mix(in srgb,var(--work),var(--t1) 5%)}
-.do .nm{max-width:calc(100% - 36px);font-size:14px;line-height:20px;font-weight:600}.do .card>:is(.ags,.says,.from){margin-top:4px;max-width:100%}.do .ags{width:100%;color:var(--t1)}.do .says{color:var(--t3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.do .nm:has(.began){display:flex;gap:12px;width:100%;max-width:none}.do .nm:has(.began)>b{flex:1;min-width:0}
-.do .who{order:9;width:100%;margin-top:auto;padding-top:12px}.do .who i{margin-left:auto}
+/* 2. In progress, and Waiting in the same cards: tiles, two side by side where the section itself has room for two (at the left of a wide panel it has not) */
+:is(.do,.wait).col{margin:0 var(--side) 16px;container:do rows/inline-size}:is(.do,.wait)>.head{background:var(--page)}:is(.do,.wait)>.list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}@container do (min-width:568px){:is(.do,.wait)>.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:is(.do,.wait) .card{display:flex;flex-direction:column;align-items:flex-start;padding:10px 12px;border-radius:var(--r);background:var(--tile);box-shadow:inset 0 0 0 1px var(--line)}:is(.do,.wait) .card:is(:hover,.open):not(.nocard){background:var(--tileh)}
+:is(.do,.wait) .nm{max-width:100%;font-size:13px;line-height:20px;font-weight:var(--b)}:is(.do,.wait) .card>:is(.ags,.says,.from){margin-top:2px;max-width:100%}:is(.do,.wait) .ags{width:100%;color:var(--t1)}:is(.do,.wait) .says{color:var(--t3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Where the title would get a narrow strip, the time goes under it. */
+:is(.do,.wait) .nm:has(.began){display:flex;flex-wrap:wrap;gap:0 12px;width:100%;max-width:none}:is(.do,.wait) .nm:has(.began)>b{flex:1 1 170px;min-width:0}
+:is(.do,.wait) .who{order:9;width:100%;margin-top:auto;padding-top:6px}
+.wait.col{margin-bottom:0}.wait .card>p{margin-top:2px}:is(.do,.wait) .last{margin-top:auto;padding-top:6px}
+/* Beside In progress, which is one card wide there, Waiting is one card wide too. */
+@container board (min-width:1100px) and (max-width:1621px){.wait>.list{grid-template-columns:minmax(0,1fr)}}
 
-/* 3. Waiting, and after it what has not begun and what is over: a lower floor from edge to edge, one row for each card */
-.low{flex:1 0 auto;min-width:0;padding-bottom:104px;background:var(--floor)}.left:last-child{padding-bottom:104px}.low>.col+.col{margin-top:28px}
-.low .head,.found .head{padding:0 var(--side);background:var(--floor);border-bottom:1px solid var(--line)}
-.low .card,.hit{--stop:var(--gut);display:grid;grid-template-columns:200px minmax(0,1fr) 152px;column-gap:16px;padding:9px 16px 9px var(--side)}.low .card:is(:hover,.open),.hit:hover{background:var(--goh)}
-.low .card+.card::before,.hit+.hit::before{content:"";position:absolute;left:var(--side);right:16px;top:0;border-top:1px solid var(--line)}
-.low .nm{grid-area:1/1;font-size:14px;line-height:20px;font-weight:var(--b)}.low .nm b{color:color-mix(in srgb,var(--t1),var(--t2))}
-.low .says{grid-area:1/2;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.low .from{grid-area:2/1/auto/-1}
-.low .who{grid-area:1/3;align-self:start;gap:6px}.low .who i{margin-left:auto}.low .who .ic{--c:var(--t3);width:16px;height:16px;padding:1px;background:none}
-.loose{padding:12px 0 0}.loose>.fold,.loose>h4,.loose>.past{margin:0 var(--side)}.loose>.past{margin-top:8px}.aims{padding:20px var(--side) 0}.aims .fold{margin-bottom:8px}.L h4{margin-bottom:10px;font-size:var(--m);line-height:20px;font-weight:400;color:var(--t4)}
+/* 3. What has not begun and what is over: on the same ground, one row for each card, lit from side to side as a row of Orca's */
+.low{flex:1 0 auto;min-width:0;padding-bottom:104px}.left:last-child{padding-bottom:104px}.low>.col+.col{margin-top:16px}
+.low .head,.found .head{padding:0 var(--side);background:var(--page)}
+.low :where(.col:not(.wait)) .card,.hit{--stop:calc(var(--gut) - var(--side) + 8px);display:grid;grid-template-columns:200px minmax(0,1fr) 152px;column-gap:16px;margin:0 calc(var(--side) - 8px);padding:7px 8px;border-radius:var(--r6)}.low :where(.col:not(.wait)) .card:is(:hover,.open),.hit:hover{background:var(--goh)}
+.low :where(.col:not(.wait)) .card+.card::before,.hit+.hit::before{content:"";position:absolute;left:8px;right:8px;top:0;border-top:1px solid var(--line)}
+.low :where(.col:not(.wait)) .nm{grid-area:1/1;font-size:13px;line-height:20px;font-weight:var(--b)}.low :where(.col:not(.wait)) .nm b{color:color-mix(in srgb,var(--t1),var(--t2))}
+.low :where(.col:not(.wait)) .says{grid-area:1/2;font-size:var(--s);color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.low :where(.col:not(.wait)) .from{grid-area:2/1/auto/-1}
+.low :where(.col:not(.wait)) .who{grid-area:1/3;align-self:start;gap:6px}.low :where(.col:not(.wait)) .who i{margin-left:auto}.low :where(.col:not(.wait)) .who .ic{--c:var(--t3);width:16px;height:16px;padding:1px;background:none}
+.wait.col>.head{padding:0}.loose{padding:12px 0 0}.loose>.fold,.loose>h4,.loose>.past{margin:0 var(--side)}.loose>.past{margin-top:8px}.aims{padding:20px var(--side) 0}.aims .fold{margin-bottom:8px}.L h4{margin-bottom:10px;font-size:var(--m);line-height:20px;font-weight:400;color:var(--t4)}
 .aim{display:block;width:100%;margin-bottom:8px;color:var(--t2)}.aim:hover,.aim[aria-expanded=true]{color:var(--t1)}
 .plan{margin:-2px 0 14px;padding-left:12px;border-left:1px solid var(--edge);color:var(--t3)}.plan p{margin-bottom:6px}.plan small{display:block;color:var(--t4)}.links{display:grid;gap:6px;justify-items:start}
 
 /* Search */
-.found{flex:1 0 auto;padding-bottom:104px;background:var(--floor)}.hit{grid-template-columns:minmax(0,1fr) auto}.hit .nm{grid-area:1/1;font-size:14px;line-height:20px;font-weight:var(--b)}.hit .who{grid-area:1/2;align-self:start}.hit>p:not(.who){grid-column:1/-1;padding-right:48px;color:var(--t3)}.hit em.amber{color:var(--amber)}.hit em.red{color:var(--red)}.found .more{margin:8px var(--side)}
+.found{flex:1 0 auto;padding-bottom:104px}.hit{grid-template-columns:minmax(0,1fr) auto}.hit .nm{grid-area:1/1;font-size:13px;line-height:20px;font-weight:var(--b)}.hit .who{grid-area:1/2;align-self:start}.hit>p:not(.who){grid-column:1/-1;padding-right:48px;font-size:var(--s);line-height:18px;color:var(--t3)}.hit em.amber{color:var(--amber)}.hit em.red{color:var(--red)}.found .more{margin:8px var(--side)}
 
 @media(max-width:480px){.L{--side:12px;--gut:60px}header.L{padding-right:6px}#sum{gap:0}#sum .you{padding:0 6px;min-width:0;overflow:hidden;text-overflow:ellipsis}#sum .w{display:none}
 .more-tools{display:flex}.more-tools path{stroke-width:2.2}#extra:not(.on){display:none}
-#extra{position:absolute;z-index:6;top:40px;right:10px;display:grid;padding:4px;border-radius:10px;background:var(--field);box-shadow:0 0 0 1px var(--edge),0 8px 24px #0005}#extra .tool{width:100%;padding:0 12px 0 8px;color:var(--t2)}#extra span{display:inline}
+#extra{position:absolute;z-index:6;top:40px;right:10px;display:grid;padding:4px;border-radius:var(--r);background:var(--orca-popover,var(--field));box-shadow:0 0 0 1px var(--edge),0 8px 24px #0005}#extra .tool{width:100%;padding:0 12px 0 8px;color:var(--t2)}#extra span{display:inline}
 #say{margin-right:calc(var(--side) - 6px)}}
+/* The last word goes before what needs him is cut. It stays for a screen reader. */
+@media(max-width:320px){#sum .r{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#sum .n{gap:7px}}
 @media(min-width:1100px){.L{--side:24px;--gut:76px}#say{width:calc(38vw - 48px)}:is(#who,#find,#top,#told).L{box-sizing:border-box;max-width:38%}#who.L{max-width:calc(38% - 48px)}}
 @media(min-width:1180px){.opened #board,.chat-list #board{margin-right:520px}.chat-list #cards{margin-right:0!important}.chat-list header.L{padding-bottom:50px}}
 @container board (max-width:480px){
-.you>.head{padding-left:14px}.you .card{display:flex;flex-direction:column;align-items:flex-start;padding-left:14px;padding-right:14px}.you .nm{max-width:calc(100% - 34px)}.you .card>.who{order:9;margin-top:8px;line-height:20px}.unfold{margin-left:6px}.you .ags{width:100%}
-.you .card+.card::before{left:14px;right:14px}.rows{padding-inline:14px}.foot{padding-inline:14px}
-.do>.list{grid-template-columns:minmax(0,1fr);gap:8px}.do .card{min-height:0;padding:11px 12px}.do .who{padding-top:8px}.do .who i{margin-left:0}}
-@container board (max-width:639.9px){
-.low .card{grid-template-columns:minmax(0,1fr) calc(var(--gut) - 12px);column-gap:8px;padding-right:12px}.low .says{grid-area:2/1;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.low .who{grid-area:1/2}.low .who :is(.ic,.el){display:none}.low .from{grid-area:3/1/auto/-1}}
+.you>.head{padding-left:12px}.you .card{display:flex;flex-direction:column;align-items:flex-start;padding-left:12px;padding-right:12px}.you .card>.who{order:9;margin-top:4px}.unfold{margin-left:4px}.you .ags{width:100%}
+.you .card+.card::before{left:12px;right:12px}.rows{padding-inline:12px}.foot{padding-inline:12px}}
+@container board (max-width:599.9px){
+/* The bot goes under what was found: beside it a long name leaves the title no room. */
+.hit{grid-template-columns:minmax(0,1fr)}.hit .who{grid-area:auto}.hit>p:not(.who){padding-right:0}
+.low :where(.col:not(.wait)) .card{grid-template-columns:minmax(0,1fr) auto;column-gap:8px}.low :where(.col:not(.wait)) .says{grid-area:2/1;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.low :where(.col:not(.wait)) .who{grid-area:1/2}.low :where(.col:not(.wait)) .who :is(.ic,.el){display:none}.low :where(.col:not(.wait)) .from{grid-area:3/1/auto/-1}}
 /* What goes on at the left, all that waits at the right */
 @container board (min-width:1100px){
 #cards{display:grid;grid-template-columns:38% minmax(0,1fr);align-items:stretch}.low:first-child,.found{grid-column:1/-1}
-.low .card{grid-template-columns:minmax(220px,24%) minmax(0,1fr) 190px;padding-right:76px}.low .card+.card::before{right:76px}}
+.low{border-left:1px solid var(--line)}.low :where(.col:not(.wait)) .card{grid-template-columns:minmax(200px,24%) minmax(0,1fr) 168px}}
 @media(max-width:1179px){#note{bottom:96px}
 /* Over the list it stands left of Orca's own button, in the room that is empty at the end. */
 body:not(.opened,.chat-list) #note{left:12px;right:72px;bottom:44px;transform:none;width:fit-content;max-width:none;margin-inline:auto}}
