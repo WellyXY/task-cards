@@ -10,6 +10,8 @@ const flat = s => String(s ?? '').replace(/@"[^"\n]*"/g, '').replace(/\[([^\]\n]
 const first = (s, least = 8) => { let out = ''; for (const x of String(s ?? '').split('\n').map(flat)) { if (x) out += (out && ' ') + x; if ([...out].length >= least) break } return cut(out, FIRST) }
 /** All of it with its lines, without a file's path. */
 const tidy = s => cut(s.replace(/@"[^"\n]*"/g, '').replace(/\n{3,}/g, '\n\n').trim(), LONG)
+/** A bot's own words in a comment, whole: without his that it wrote down, its verdicts and a file's path. */
+export const own = s => String(s ?? '').replace(/^[ \t]*(?:You said in chat|判決)[：:].*$/gm, '').replace(/@"[^"\n]*"/g, '').replace(/\n{3,}/g, '\n\n').trim()
 /** What he said, as a bot wrote it down: the line, or only what is quoted when it is quoted; what follows is the bot's. */
 const quoted = s => { const x = /^\s*You said in chat[：:]\s*(?:「([^]*?)」(?=[^」]*$|。|$)|([^\n]*))/.exec(s); return x ? flat(x[1] ?? x[2]) : '' }
 

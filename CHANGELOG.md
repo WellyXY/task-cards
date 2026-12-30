@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.2
+
+- When you ask a bot something from the task list, its answer shows in the chat, also when the bot wrote it only as a comment on the item.
+- A bot's NO_REPLY is no longer shown as its answer.
+
 ## 0.15.1
 
 - In Approve all, a question leaves the list once it is sent. The others stay, also those on the same card.

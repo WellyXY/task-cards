@@ -195,7 +195,9 @@ export const withTalk = (m, board, { open = null, mine = [], hushed = new Set(),
   const fresh = talk.filter(x => !hushed.has(x.id) && m.now - x.at < (x.state === 'answered' ? TALKED : 864e5))
   // What he answered on a card is said on that card, never at the box. In the list the newest stands for all; on an open card only what is about it, or what he just said.
   const spoke = fresh.filter(x => x.kind !== 'answer'), now = talk.find(x => x.id === latest), told = now ?? (open === null ? spoke[0] : spoke.find(x => x.home === open)) ?? null
-  return { ...m, told, said: talk, answers: talk.filter(x => x.kind === 'answer'), botName: id => board.bots?.find(b => b.id === id)?.name ?? 'bot',
+  // A card without steps already has the bot's own comment on it: the same words are not there twice.
+  const twice = open !== null && told?.onItem && told.home === open && !!m.tasks.find(t => t.n === open)?.words
+  return { ...m, told: twice ? null : told, said: talk, answers: talk.filter(x => x.kind === 'answer'), botName: id => board.bots?.find(b => b.id === id)?.name ?? 'bot',
     tasks: m.tasks.map(t => ({ ...t, talk: talk.filter(x => x.home === t.n) })) }
 }
 /** Which bot a sentence goes to, and which cards it is about. The bot is the one he picked, else that of the open card,
